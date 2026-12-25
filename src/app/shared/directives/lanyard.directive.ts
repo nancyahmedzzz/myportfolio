@@ -47,7 +47,7 @@ const FLIP_PULL_DISTANCE = 60;
 const FLIP_FLING_SPEED = 1.2;
 const FLIP_TURN_MS = 1500;
 
-const RIBBON_HALF_WIDTH = 12;
+const RIBBON_HALF_WIDTH = 17;
 const RIBBON_STITCH_INSET = 0.5;
 const RIBBON_SAMPLES_PER_SEGMENT = 6;
 
@@ -94,6 +94,7 @@ export class LanyardDirective implements AfterViewInit, OnDestroy {
   private ribbon!: SVGElement;
   private ribbonBody!: SVGPathElement;
   private ribbonShade!: SVGPathElement;
+  private ribbonCenterline!: SVGPathElement;
   private stitchLeft!: SVGPathElement;
   private stitchRight!: SVGPathElement;
 
@@ -139,6 +140,7 @@ export class LanyardDirective implements AfterViewInit, OnDestroy {
     this.ribbon = ribbon;
     this.ribbonBody = ribbon.querySelector<SVGPathElement>('.ribbon-body')!;
     this.ribbonShade = ribbon.querySelector<SVGPathElement>('.ribbon-shade')!;
+    this.ribbonCenterline = ribbon.querySelector<SVGPathElement>('#ribbonCenterline')!;
     this.stitchLeft = ribbon.querySelector<SVGPathElement>('.ribbon-stitch-left')!;
     this.stitchRight = ribbon.querySelector<SVGPathElement>('.ribbon-stitch-right')!;
 
@@ -464,6 +466,7 @@ export class LanyardDirective implements AfterViewInit, OnDestroy {
     this.ribbonShade.setAttribute('d', outline);
 
     const inner = RIBBON_HALF_WIDTH - RIBBON_STITCH_INSET;
+    this.ribbonCenterline.setAttribute('d', polyline(smooth, 0));
     this.stitchLeft.setAttribute('d', polyline(smooth, inner));
     this.stitchRight.setAttribute('d', polyline(smooth, -inner));
   }

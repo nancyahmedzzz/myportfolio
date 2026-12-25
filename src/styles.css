@@ -3282,3 +3282,391 @@ app-scroll-top {
     display: none;
   }
 }
+
+/* ── ID card: conference-badge look (paper face, black frame, printed type) ── */
+.lanyard-strap {
+  width: 34px;
+}
+
+.lanyard-ribbon .ribbon-print {
+  fill: #f4f6f8;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 2.4px;
+  opacity: 0.9;
+}
+
+.id-card-holder {
+  width: 290px;
+  aspect-ratio: 0.68;
+  padding: 0;
+  border: 5px solid #0b0b0b;
+  border-radius: 18px;
+  background: #e9e4d6;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 30px rgba(14, 165, 233, 0.12),
+    inset 0 1px 2px rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+  position: relative;
+  margin-top: -14px;
+  z-index: 3;
+}
+
+.id-card-front {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  color: #0b0b0b;
+  background: radial-gradient(rgba(12, 12, 12, 0.09) 1px, transparent 1.1px) 0 0 / 5px 5px,
+    linear-gradient(180deg, #efe9da 0%, #e4dccb 100%);
+}
+
+.id-card-slot {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 46px;
+  height: 11px;
+  border-radius: 999px;
+  background: #14140f;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9);
+  z-index: 6;
+}
+
+.id-card-slot--back {
+  top: 9px;
+}
+
+.id-card-topline {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 26px 9px 0 9px;
+}
+
+.id-card-junior {
+  background: #0b0b0b;
+  color: #efe9da;
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  padding: 3px 7px;
+  border-radius: 2px;
+  transform: rotate(-2.5deg);
+}
+
+.id-card-emblem {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.id-card-emblem svg {
+  width: 13px;
+  height: 14px;
+}
+
+.id-card-emblem em {
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 4.6px;
+  line-height: 1.25;
+  letter-spacing: 0.1em;
+  text-align: right;
+  color: #33454c;
+}
+
+.id-card-headline-row {
+  position: relative;
+  padding: 0 9px;
+  margin-top: -2px;
+}
+
+.id-card-headline {
+  display: block;
+  font-family: var(--display);
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 0.82;
+  transform: scaleY(1.06);
+  transform-origin: left top;
+  color: #0b0b0b;
+}
+
+.id-card-monogram {
+  position: absolute;
+  left: 46%;
+  top: -1px;
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  transform: rotate(-8deg);
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  color: #0b0b0b;
+  background: #e9e4d6;
+  border: 1.5px solid #0b0b0b;
+  border-radius: 50%;
+}
+
+.id-card-name-band {
+  position: absolute;
+  right: 4px;
+  top: 64px;
+  bottom: 92px;
+  writing-mode: vertical-rl;
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: #0b0b0b;
+  border-left: 1px solid rgba(11, 11, 11, 0.3);
+  padding-left: 4px;
+  z-index: 4;
+}
+
+.id-card-media {
+  position: relative;
+  flex: 1;
+  margin: 5px 22px 0 9px;
+  border: 1px solid rgba(11, 11, 11, 0.4);
+  overflow: hidden;
+  background: #cfd6d2;
+}
+
+.id-card-photo {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  object-position: 50% 12%;
+  filter: saturate(0.92) contrast(1.04);
+  display: block;
+}
+
+.id-card-texture {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 16px;
+  background: repeating-linear-gradient(112deg, #1f6f8b 0 3px, #14505f 3px 6px);
+  opacity: 0.9;
+  z-index: 2;
+}
+
+.id-card-barcode {
+  position: absolute;
+  left: 4px;
+  bottom: 6px;
+  width: 62px;
+  height: 17px;
+  background: repeating-linear-gradient(
+    90deg,
+    #0b0b0b 0 1px,
+    transparent 1px 2px,
+    #0b0b0b 2px 4px,
+    transparent 4px 5px,
+    #0b0b0b 5px 5.5px,
+    transparent 5.5px 7px
+  );
+  z-index: 3;
+}
+
+.id-card-barcode em {
+  position: absolute;
+  left: 0;
+  bottom: -9px;
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 4.6px;
+  letter-spacing: 0.12em;
+  color: #0b0b0b;
+  white-space: nowrap;
+}
+
+.id-card-holo {
+  position: absolute;
+  right: 7px;
+  bottom: 9px;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: conic-gradient(#f0abfc, #67e8f9, #fde68a, #86efac, #f0abfc);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  filter: saturate(1.5) contrast(1.1);
+  opacity: 0.85;
+  mix-blend-mode: screen;
+  z-index: 3;
+}
+
+.id-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: #0b0b0b;
+  color: #efe9da;
+  padding: 6px 9px;
+  font-family: var(--mono);
+  font-size: 6.8px;
+  letter-spacing: 0.1em;
+}
+
+.id-card-footer strong {
+  font-weight: 800;
+}
+
+.id-card-footer i {
+  font-style: normal;
+  opacity: 0.72;
+}
+
+.id-card-gloss {
+  z-index: 5;
+}
+
+/* ── card back: scan panel ── */
+.id-card-back {
+  display: none;
+  position: absolute;
+  inset: 0;
+  padding: 30px 10px 10px;
+  color: #0b0b0b;
+  background: radial-gradient(rgba(12, 12, 12, 0.09) 1px, transparent 1.1px) 0 0 / 5px 5px,
+    linear-gradient(180deg, #efe9da 0%, #e4dccb 100%);
+}
+
+.id-card-holder.show-back .id-card-back {
+  display: block;
+}
+
+.id-card-holder.show-back .id-card-front {
+  visibility: hidden;
+}
+
+.id-card-back-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.id-card-qr {
+  width: 104px;
+  height: 104px;
+  padding: 5px;
+  background: #fff;
+  border: 1px solid rgba(11, 11, 11, 0.5);
+  flex: none;
+}
+
+.id-card-qr img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.id-card-back-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.id-card-back-scan {
+  align-self: flex-start;
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  background: #0b0b0b;
+  color: #efe9da;
+  padding: 2px 6px;
+}
+
+.id-card-back-copy strong {
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.id-card-back-copy i {
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 6px;
+  letter-spacing: 0.06em;
+  color: #33454c;
+}
+
+.id-card-name-band--back {
+  top: 150px;
+  bottom: 44px;
+}
+
+.id-card-barcode--back {
+  left: 10px;
+  bottom: 14px;
+  width: 90px;
+}
+
+/* Cards that already carry their own animated border keep it, and the
+   pointer light rides on top as a thinner arc so the two read as one frame. */
+.service-card .glow-card__ring {
+  padding: 1px;
+  opacity: calc(var(--glow-edge) * var(--glow-edge) * 0.9);
+}
+
+.service-card .glow-card__bloom {
+  opacity: calc(var(--glow-edge) * 0.9);
+}
+
+.contact-social .glow-card__ring,
+.connect-card .glow-card__ring,
+.work-banner .glow-card__ring {
+  padding: 1px;
+}
+
+/* headline sits on the paper above the photo, never under it */
+.id-card-headline-row {
+  padding: 2px 9px 7px;
+  margin-top: 0;
+}
+
+.id-card-headline {
+  font-size: 36px;
+  line-height: 1;
+  transform: none;
+  letter-spacing: -0.04em;
+}
+
+.id-card-monogram {
+  left: 44%;
+  top: 1px;
+  width: 27px;
+  height: 27px;
+  font-size: 12px;
+}
+
+.id-card-media {
+  margin-top: 0;
+}
+
+/* monogram: printed mark over the headline, not a sticker */
+.id-card-monogram {
+  background: transparent;
+  border: none;
+  font-style: italic;
+  font-size: 19px;
+  letter-spacing: -0.08em;
+  transform: rotate(-9deg);
+  text-shadow: 0 0 2px rgba(233, 228, 214, 0.9);
+}
