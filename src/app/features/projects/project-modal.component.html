@@ -1,0 +1,42 @@
+<div class="modal-backdrop" id="modalBg" [class.open]="!!project()" (click)="onBackdropClick($event)">
+  <div class="modal" id="modalWindow">
+    <button class="modal-close" id="modalClose" aria-label="Close" [appTranslateAria]="'modal_close_aria'"
+      (click)="close()"><i class="fa-solid fa-xmark"></i></button>
+    <div class="modal-art">
+      <img [src]="project()?.image ?? ''" class="modal-art-cover-bg" id="modalImgBg" alt="">
+      <img [src]="project()?.image ?? ''" class="modal-art-cover" id="modalImg" alt="">
+    </div>
+    <div class="modal-body">
+      <div>
+        <div class="modal-cat" id="modalCat">{{ category() }}</div>
+        <h3 class="modal-title" id="modalTitle">{{ project()?.title ?? '' }}</h3>
+      </div>
+      <p class="modal-desc" id="modalDesc">{{ description() }}</p>
+      <div class="modal-features-wrap" id="modalFeaturesWrap" [style.display]="features().length ? 'block' : 'none'">
+        <div class="modal-features-title" [appTranslateHtml]="'modal_features_title'">
+          <i class="fa-solid fa-circle-check"></i> Key Highlights & Features
+        </div>
+        <ul class="modal-features-list" id="modalFeaturesList">
+          @for (feature of features(); track $index) {
+          <li class="modal-feature-item">
+            <i class="fa-solid fa-circle-check modal-feature-icon"></i>
+            <span>{{ feature }}</span>
+          </li>
+          }
+        </ul>
+      </div>
+      <div class="modal-tags" id="modalTags">
+        @for (tag of tags(); track $index) {
+        <div class="modal-tag">{{ tag }}</div>
+        }
+      </div>
+      <div class="modal-actions">
+        <a [href]="project()?.live ?? '#'" target="_blank" class="btn primary magnetic" id="modalLive"
+          [style.display]="project()?.live ? 'inline-flex' : 'none'" [appTranslateHtml]="'modal_live'">Live Demo <span
+            class="btn-arrow">→</span></a>
+        <a [href]="project()?.github ?? '#'" target="_blank" class="btn ghost magnetic" id="modalGit"
+          [style.display]="project()?.github ? 'inline-flex' : 'none'" [appTranslate]="'modal_git'">Source Code</a>
+      </div>
+    </div>
+  </div>
+</div>

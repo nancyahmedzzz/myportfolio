@@ -1,0 +1,66 @@
+    <section class="section" id="experience">
+      <div class="work-head reveal" style="margin-bottom: 40px;">
+        <div>
+          <h2 class="work-title" [appTranslateHtml]="'exp_title'">Professional <span class="italic-accent">experience.</span></h2>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+        <!-- Card 1 -->
+        <div class="service-card exp-card reveal-left"
+          style="width: 100%; display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 32px; gap: 16px;">
+          <div class="service-card-spot"></div>
+          <div class="service-card-ghost" style="font-size: 80px; top: -10px; right: 20px;">01</div>
+
+          <div
+            style="display: flex; justify-content: space-between; width: 100%; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 16px;">
+            <div>
+              <h3 class="exp-card-heading"
+                style="font-family: var(--display); font-size: 24px; font-weight: 700; margin-bottom: 4px;" [appTranslate]="'exp_c1_title'">
+                DEPI - Digital Egypt Pioneers Initiative</h3>
+              <div
+                style="color: var(--accent); font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: 1px;" [appTranslate]="'exp_c1_sub'">
+                NXT Training Program</div>
+            </div>
+            <div class="exp-card-pill" [appTranslate]="'exp_c1_tag'">
+              Training</div>
+          </div>
+
+          <p class="exp-card-desc" style="font-size: 15px; line-height: 1.6; margin: 0; padding-top: 8px;" [appTranslate]="'exp_c1_desc'">
+            Focused on practical backend projects, team workflows, and production-readiness practices within a
+            structured professional environment.
+          </p>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="service-card exp-card reveal-right"
+          style="width: 100%; display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 32px; gap: 16px;">
+          <div class="service-card-spot" style="--spot-c: var(--accent-2)"></div>
+          <div class="service-card-ghost" style="font-size: 80px; top: -10px; right: 20px;">02</div>
+
+          <div
+            style="display: flex; justify-content: space-between; width: 100%; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 16px; flex-wrap: wrap; gap: 16px;">
+            <div>
+              <h3 class="exp-card-heading"
+                style="font-family: var(--display); font-size: 24px; font-weight: 700; margin-bottom: 4px;" [appTranslate]="'exp_c2_title'">
+                Freelancer Backend Developer</h3>
+              <div
+                style="color: var(--accent); font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: 1px;" [appTranslate]="'exp_c2_sub'">
+                .NET Core & Reverse Engineering</div>
+            </div>
+            <div class="exp-card-pill" [appTranslate]="'exp_c2_tag'">
+              2026 - Present</div>
+          </div>
+
+          <ul id="expFreelanceList" class="exp-card-list"
+            style="font-size: 15px; line-height: 1.8; margin: 0; padding-left: 20px; list-style-type: disc; padding-top: 8px; display: grid; gap: 8px;">
+            <li [appTranslate]="'exp_b1'">Built and maintained robust REST APIs with ASP.NET Core for multiple freelance clients.</li>
+            <li [appTranslate]="'exp_b2'">Designed and optimized SQL Server queries, schemas, and procedures for reliable production use.</li>
+            <li [appTranslate]="'exp_b3'">Delivered modular backend code with clean architecture patterns and versioned releases.</li>
+            <li [appTranslate]="'exp_b4'">Implemented complex business logic, strict data validation, and unified error handling.</li>
+            <li [appTranslate]="'exp_b5'">Integrated backend APIs with dynamic front-end interfaces using HTML, CSS, and JavaScript.</li>
+            <li [appTranslate]="'exp_b6'">Applied Docker concepts for containerized application environments and reliable deployment.</li>
+          </ul>
+        </div>
+      </div>
+    </section>

@@ -1,0 +1,68 @@
+    <section class="section work-section" id="work">
+      <div class="work-head-row reveal-left">
+        <div>
+          <h2 class="work-title" [appTranslateHtml]="'work_title'">Selected <span class="italic-accent">projects</span></h2>
+        </div>
+        <div class="carousel-counter-controls">
+          <button class="carousel-top-btn" id="projTopPrev" aria-label="Previous project" [appTranslateAria]="'proj_prev_aria'"
+            (click)="prev()"><i class="fa-solid fa-chevron-left"></i></button>
+          <div class="carousel-counter-display">
+            <span id="projCounterCurrent">{{ currentLabel() }}</span> <span class="carousel-counter-sep">/</span> <span
+              id="projCounterTotal">{{ totalLabel }}</span>
+          </div>
+          <button class="carousel-top-btn" id="projTopNext" aria-label="Next project" [appTranslateAria]="'proj_next_aria'"
+            (click)="next()"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+      </div>
+
+      <!-- 3D Carousel Showcase -->
+      <div class="projects-showcase" id="projectsShowcase" #showcase>
+        <button class="proj-nav-arrow proj-nav-prev" id="projSidePrev" aria-label="Previous project"
+          [appTranslateAria]="'proj_prev_aria'" (click)="prev()">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+
+        <div class="proj-stage" id="projStage">
+          @for (project of projects; track project.title; let i = $index) {
+          <article [class]="cardClass(i)" [attr.data-index]="i" [title]="project.title" (click)="onCardClick(i)">
+            <div class="proj-card-inner">
+              <div class="proj-card-media">
+                <div class="proj-media-glow"></div>
+                <img [src]="project.image" [alt]="project.title" class="proj-media-img" loading="lazy" />
+                <div class="proj-media-overlay">
+                  <div class="proj-media-tag-hint">
+                    <span class="proj-media-title-text">{{ project.title }}</span>
+                    <span class="proj-media-action-pill">
+                      <span>{{ detailsLabel() }}</span>
+                      <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+          }
+        </div>
+
+        <button class="proj-nav-arrow proj-nav-next" id="projSideNext" aria-label="Next project"
+          [appTranslateAria]="'proj_next_aria'" (click)="next()">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+
+      <!-- Pagination Dots -->
+      <div class="proj-dots" id="projDots">
+        @for (project of projects; track project.title; let i = $index) {
+        <button type="button" class="proj-dot" [class.is-active]="i === index()" [attr.data-dot-index]="i"
+          [attr.aria-label]="'Go to project ' + (i + 1)" (click)="goTo(i)"></button>
+        }
+      </div>
+
+      <a href="https://github.com/nancyahmedzzz" target="_blank" class="work-banner reveal" style="margin-top: 48px;">
+        <div class="work-banner-text">
+          <div class="work-banner-label">GITHUB</div>
+          <div class="work-banner-big" [appTranslateHtml]="'work_banner'">Explore more builds on <strong>GitHub</strong></div>
+        </div>
+        <div class="work-banner-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+      </a>
+    </section>

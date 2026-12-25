@@ -1,0 +1,23 @@
+<div class="top-controls" id="topControls" dir="ltr">
+  <div class="lang-ctrl-wrap">
+    <button type="button" class="ctrl-icon-btn" id="langCtrlBtn" aria-label="Select Language" aria-haspopup="true"
+      [attr.aria-expanded]="menuOpen()" title="Language" (click)="toggleMenu($event)">
+      <i class="fa-solid fa-globe" aria-hidden="true"></i>
+    </button>
+    <div class="lang-menu" id="langMenu" role="menu" aria-label="Language selection" [class.open]="menuOpen()">
+      @for (option of languages; track option.code) {
+      <button type="button" class="lang-menu-item" [class.active]="language.lang() === option.code"
+        [attr.data-lang]="option.code" role="menuitem" [attr.aria-selected]="language.lang() === option.code"
+        (click)="selectLanguage(option.code)">
+        <span class="lang-name">{{ option.label }}</span>
+        <i class="fa-solid fa-check lang-check" aria-hidden="true"></i>
+      </button>
+      }
+    </div>
+  </div>
+  <button type="button" class="ctrl-icon-btn" id="themeCtrlBtn" [attr.aria-label]="themeLabel()"
+    [attr.title]="themeLabel()" (click)="toggleTheme()">
+    <i class="fa-solid" [class.fa-sun]="!theme.isLight()" [class.fa-moon]="theme.isLight()" id="themeCtrlIcon"
+      aria-hidden="true"></i>
+  </button>
+</div>

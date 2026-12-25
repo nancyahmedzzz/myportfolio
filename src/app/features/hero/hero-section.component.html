@@ -1,0 +1,51 @@
+    <section class="hero-cinematic" id="home">
+      <div class="hero-ambient-glow"></div>
+
+      <!-- Vertical Social Links (Left Edge) -->
+      <div class="hero-socials-vertical">
+        <a href="https://github.com/nancyahmedzzz" target="_blank" title="GitHub" class="hero-v-social">
+          <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="https://www.linkedin.com/in/nancy-ahmed-/" target="_blank" title="LinkedIn" class="hero-v-social">
+          <i class="fa-brands fa-linkedin-in"></i>
+        </a>
+        <a href="./data/CV.pdf" target="_blank" title="Resume" class="hero-v-social">
+          <i class="fa-regular fa-file-pdf"></i>
+        </a>
+        <a href="mailto:nancy.ahmed.abdelgawad@gmail.com" title="Email" class="hero-v-social">
+          <i class="fa-regular fa-envelope"></i>
+        </a>
+        <div class="hero-v-line"></div>
+      </div>
+
+      <!-- Center Stage Container -->
+      <div class="hero-stage">
+        <!-- Giant Typography Layer (Behind Photo) -->
+        <div class="hero-name-layer" aria-hidden="true">
+          <div class="hero-name-text hero-name-nancy" id="heroNameNancy">NANCY</div>
+          <div class="hero-name-text hero-name-ahmed" id="heroNameAhmed">AHMED</div>
+        </div>
+
+        <!-- Nancy's Portrait Photo (Foreground in Front of Name) -->
+        <div class="hero-portrait-wrap hero-photo" id="heroPortrait">
+          <div class="hero-portrait-aura"></div>
+          <div class="hero-portrait-frame">
+            <img id="heroPortraitImg" src="./data/profile-nobg.png" alt="Nancy Ahmed" class="hero-portrait-img"
+              draggable="false" />
+          </div>
+        </div>
+
+        <!-- Personal Motto & Scroll Down Cue -->
+        <div class="hero-bottom-info">
+          <div class="hero-motto-card tagline-pill">
+            <span class="hero-motto-deco">✦</span>
+            <span class="hero-motto-text" [appTranslate]="'hero_motto'">DREAMS ARE NOT NEGOTIABLE</span>
+            <span class="hero-motto-deco">✦</span>
+          </div>
+          <a href="#about" class="hero-scroll-cue" aria-label="Scroll down to About" [appTranslateAria]="'hero_explore_aria'">
+            <span [appTranslate]="'hero_explore'">EXPLORE</span>
+            <i class="fa-solid fa-chevron-down"></i>
+          </a>
+        </div>
+      </div>
+    </section>

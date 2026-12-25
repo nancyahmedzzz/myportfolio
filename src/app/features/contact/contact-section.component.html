@@ -1,0 +1,98 @@
+    <section class="contact reveal-left" id="contact">
+      <div class="contact-grid">
+        <div class="contact-left">
+          <h2 class="contact-title" [appTranslateHtml]="'contact_title'">Have a project? <br /><span class="italic-accent">Let's talk.</span></h2>
+          <div class="contact-socials">
+            <a href="https://www.linkedin.com/in/nancy-ahmed-/" class="contact-social" target="_blank">
+              <div class="contact-social-icon"><i class="fa-brands fa-linkedin-in"></i></div>
+              <div class="contact-social-text">
+                <div class="contact-social-label" [appTranslate]="'contact_linkedin_lbl'">Professional Network</div>
+                <div class="contact-social-val">LinkedIn</div>
+              </div>
+              <div class="contact-social-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+            </a>
+            <a href="https://github.com/nancyahmedzzz" class="contact-social" target="_blank">
+              <div class="contact-social-icon"><i class="fa-brands fa-github"></i></div>
+              <div class="contact-social-text">
+                <div class="contact-social-label" [appTranslate]="'contact_github_lbl'">Code Repository</div>
+                <div class="contact-social-val">GitHub</div>
+              </div>
+              <div class="contact-social-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+            </a>
+          </div>
+        </div>
+        <div class="connect-card">
+          <div class="connect-card-title">
+            <div class="connect-card-bar" style="width: 24px; background:#3b82f6;"></div> <span [appTranslate]="'contact_connect'">Connect With Me</span>
+          </div>
+
+          <a href="https://www.linkedin.com/in/nancy-ahmed-/" target="_blank" class="connect-row connect-row-wide"
+            style="margin-bottom: 12px;">
+            <div class="connect-row-glow"></div>
+            <div class="connect-row-sweep"></div>
+            <div class="connect-row-main">
+              <div class="connect-row-icon-wrap" style="--brand: #0a66c2;"><i
+                  class="fa-brands fa-linkedin-in connect-row-icon"></i></div>
+              <div class="connect-row-text">
+                <div class="connect-row-label" [appTranslate]="'connect_linkedin'">Let's Connect</div>
+                <div class="connect-row-val" [appTranslate]="'connect_on_linkedin'">on LinkedIn</div>
+              </div>
+            </div>
+          </a>
+
+          <div class="connect-grid">
+            <a href="mailto:nancy.ahmed.abdelgawad@gmail.com" class="connect-row connect-row-small">
+              <div class="connect-row-glow"></div>
+              <div class="connect-row-sweep"></div>
+              <div class="connect-row-main">
+                <div class="connect-row-icon-wrap connect-row-icon-wrap-sm" style="--brand: #ea4335;"><i
+                    class="fa-regular fa-envelope connect-row-icon connect-row-icon-sm"></i></div>
+                <div class="connect-row-text">
+                  <div class="connect-row-label connect-row-label-sm" [appTranslate]="'connect_email'">Email</div>
+                  <div class="connect-row-val connect-row-val-sm">nancy.ahmed...</div>
+                </div>
+              </div>
+            </a>
+
+            <a href="./data/CV.pdf" target="_blank" class="connect-row connect-row-small">
+              <div class="connect-row-glow"></div>
+              <div class="connect-row-sweep"></div>
+              <div class="connect-row-main">
+                <div class="connect-row-icon-wrap connect-row-icon-wrap-sm" style="--brand: #25d366;"><i
+                    class="fa-regular fa-file-pdf connect-row-icon connect-row-icon-sm"></i></div>
+                <div class="connect-row-text">
+                  <div class="connect-row-label connect-row-label-sm" [appTranslate]="'connect_resume'">Resume</div>
+                  <div class="connect-row-val connect-row-val-sm" [appTranslate]="'connect_cv_dl'">Download CV</div>
+                </div>
+              </div>
+            </a>
+
+            <div class="connect-row connect-row-small" id="copyBtn" style="cursor:pointer;" (click)="copyEmail()">
+              <div class="connect-row-glow"></div>
+              <div class="connect-row-sweep"></div>
+              <div class="connect-row-main">
+                <div class="connect-row-icon-wrap connect-row-icon-wrap-sm" style="--brand: #14b8a6;"><i
+                    class="fa-solid fa-copy connect-row-icon connect-row-icon-sm"></i></div>
+                <div class="connect-row-text">
+                  <div class="connect-row-label connect-row-label-sm" [appTranslate]="'connect_copy_lbl'">Copy Email</div>
+                  <div class="connect-row-val connect-row-val-sm" id="copyBtnVal">{{ copyLabel() }}</div>
+                </div>
+              </div>
+            </div>
+
+            <a href="https://github.com/nancyahmedzzz" target="_blank" class="connect-row connect-row-small">
+              <div class="connect-row-glow"></div>
+              <div class="connect-row-sweep"></div>
+              <div class="connect-row-main">
+                <div class="connect-row-icon-wrap connect-row-icon-wrap-sm" style="--brand: #ffffff;"><i
+                    class="fa-brands fa-github connect-row-icon connect-row-icon-sm"></i></div>
+                <div class="connect-row-text">
+                  <div class="connect-row-label connect-row-label-sm">GitHub</div>
+                  <div class="connect-row-val connect-row-val-sm">@nancyahmedzzz</div>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
