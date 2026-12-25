@@ -64,6 +64,7 @@ GitHub Pages publishes the `docs/` folder of this repository. `npm run build` wr
 bundle there with a relative base href (`./`), so it works at `/myportfolio/` or at a custom domain
 without a rebuild.
 
-The old static site (`index.html`, `app.js`, `data.js`, `languages.js`, `styles.css`, `data/` at the
-repository root) is kept in place so the live site keeps working until Pages is switched to `docs/`.
-Once it is switched, those files can be deleted.
+Pages is configured as: branch `main`, folder `/docs`.
+
+To publish a change: edit the source, run `npm run build`, and commit the updated `docs/` folder
+together with the source change.
