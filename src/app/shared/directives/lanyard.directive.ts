@@ -47,7 +47,7 @@ const FLIP_PULL_DISTANCE = 60;
 const FLIP_FLING_SPEED = 1.2;
 const FLIP_TURN_MS = 1500;
 
-const RIBBON_HALF_WIDTH = 17;
+const RIBBON_HALF_WIDTH = 19;
 const RIBBON_STITCH_INSET = 0.5;
 const RIBBON_SAMPLES_PER_SEGMENT = 6;
 
@@ -95,6 +95,8 @@ export class LanyardDirective implements AfterViewInit, OnDestroy {
   private ribbonBody!: SVGPathElement;
   private ribbonShade!: SVGPathElement;
   private ribbonCenterline!: SVGPathElement;
+  private ribbonWeave!: SVGPathElement;
+  private ribbonLogo!: SVGGElement;
   private stitchLeft!: SVGPathElement;
   private stitchRight!: SVGPathElement;
 
@@ -141,6 +143,8 @@ export class LanyardDirective implements AfterViewInit, OnDestroy {
     this.ribbonBody = ribbon.querySelector<SVGPathElement>('.ribbon-body')!;
     this.ribbonShade = ribbon.querySelector<SVGPathElement>('.ribbon-shade')!;
     this.ribbonCenterline = ribbon.querySelector<SVGPathElement>('#ribbonCenterline')!;
+    this.ribbonWeave = ribbon.querySelector<SVGPathElement>('.ribbon-weave')!;
+    this.ribbonLogo = ribbon.querySelector<SVGGElement>('#ribbonLogo')!;
     this.stitchLeft = ribbon.querySelector<SVGPathElement>('.ribbon-stitch-left')!;
     this.stitchRight = ribbon.querySelector<SVGPathElement>('.ribbon-stitch-right')!;
 
@@ -304,8 +308,13 @@ export class LanyardDirective implements AfterViewInit, OnDestroy {
 
     const end = this.nodes[ROPE_SEGMENTS];
     if (this.isDragging && this.dragTarget && end) {
-      end.x = this.dragTarget.x;
-      end.y = this.dragTarget.y;
+      // A firm grip, not a weld: the card trails the pointer and keeps momentum.
+      const previousX = end.x;
+      const previousY = end.y;
+      end.x += (this.dragTarget.x - end.x) * 0.42;
+      end.y += (this.dragTarget.y - end.y) * 0.42;
+      end.previousX = previousX;
+      end.previousY = previousY;
     }
 
     const before = this.nodes[ROPE_SEGMENTS - 1];
@@ -432,6 +441,28 @@ export class LanyardDirective implements AfterViewInit, OnDestroy {
     this.card.style.transform = `perspective(900px) rotateY(${(flip + this.twist).toFixed(2)}deg)`;
   }
 
+  /** Puts the printed monogram on the strap, turned to the strap's direction. */
+  private placeLogo(points: Point[], distance: number): void {
+    if (!this.ribbonLogo || points.length < 2) {
+      return;
+    }
+    let travelled = 0;
+    for (let index = 1; index < points.length; index += 1) {
+      const from = points[index - 1]!;
+      const to = points[index]!;
+      const segment = Math.hypot(to.x - from.x, to.y - from.y);
+      if (travelled + segment >= distance) {
+        const ratio = segment === 0 ? 0 : (distance - travelled) / segment;
+        const x = from.x + (to.x - from.x) * ratio;
+        const y = from.y + (to.y - from.y) * ratio;
+        const angle = (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI - 90;
+        this.ribbonLogo.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${angle.toFixed(2)})`);
+        return;
+      }
+      travelled += segment;
+    }
+  }
+
   private drawRibbon(): void {
     const points: Point[] = [{ x: 0, y: 0 }, ...this.nodes.slice(1)];
     const smooth = resample(points, RIBBON_SAMPLES_PER_SEGMENT);
@@ -464,6 +495,9 @@ export class LanyardDirective implements AfterViewInit, OnDestroy {
     ].join(' ');
     this.ribbonBody.setAttribute('d', outline);
     this.ribbonShade.setAttribute('d', outline);
+    this.ribbonWeave.setAttribute('d', outline);
+
+    this.placeLogo(smooth, 56);
 
     const inner = RIBBON_HALF_WIDTH - RIBBON_STITCH_INSET;
     this.ribbonCenterline.setAttribute('d', polyline(smooth, 0));

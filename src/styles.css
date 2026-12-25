@@ -3670,3 +3670,351 @@ app-scroll-top {
   transform: rotate(-9deg);
   text-shadow: 0 0 2px rgba(233, 228, 214, 0.9);
 }
+
+/* ── cut-out portrait: she stands in the card, not in a framed window ── */
+.id-card-media {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 40%;
+  bottom: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 2;
+}
+
+.id-card-photo {
+  height: 100%;
+  width: auto;
+  max-width: 86%;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.28));
+  aspect-ratio: auto;
+}
+
+.id-card-texture {
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 22px;
+  opacity: 0.85;
+}
+
+.id-card-barcode {
+  left: 9px;
+  bottom: 30px;
+  z-index: 4;
+}
+
+.id-card-holo {
+  right: 10px;
+  bottom: 34px;
+  z-index: 4;
+}
+
+.id-card-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+}
+
+.id-card-name-band {
+  top: 62px;
+  bottom: 30px;
+  z-index: 6;
+  background: linear-gradient(90deg, rgba(233, 228, 214, 0), rgba(233, 228, 214, 0.85) 40%);
+}
+
+.id-card-gloss {
+  z-index: 7;
+}
+
+/* ── strap: wider woven ribbon, bold printed name, printed monogram ── */
+.lanyard-strap {
+  width: 38px;
+}
+
+.lanyard-ribbon .ribbon-weave {
+  opacity: 0.9;
+}
+
+.lanyard-ribbon .ribbon-print {
+  fill: #f6f8fa;
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  opacity: 0.96;
+}
+
+.lanyard-ribbon .ribbon-logo text {
+  fill: #f6f8fa;
+  font-family: var(--display);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+/* ── card back: same paper, same frame, scan panel ── */
+.id-card-emblem--back {
+  position: absolute;
+  top: 26px;
+  right: 9px;
+}
+
+.id-card-back {
+  padding: 26px 10px 0;
+}
+
+.id-card-back-row {
+  margin-top: 34px;
+}
+
+.id-card-back-copy strong {
+  font-size: 12px;
+  line-height: 1.05;
+}
+
+.id-card-qr {
+  width: 112px;
+  height: 112px;
+}
+
+.id-card-name-band--back {
+  top: 30px;
+  bottom: 30px;
+}
+
+.id-card-barcode--back {
+  left: 10px;
+  bottom: 34px;
+}
+
+/* ── strap print details ── */
+.lanyard-ribbon .ribbon-stitch-left,
+.lanyard-ribbon .ribbon-stitch-right {
+  stroke: transparent;
+}
+
+.lanyard-ribbon .ribbon-print {
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+}
+
+.lanyard-monogram {
+  position: absolute;
+  top: 46px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #f4f6f8;
+  border-radius: 50%;
+  color: #f4f6f8;
+  font-family: var(--display);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* ── cut-out portrait: she stands in the card ── */
+.id-card-media {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 38%;
+  bottom: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 2;
+}
+
+.id-card-photo {
+  height: 100%;
+  width: auto;
+  max-width: 88%;
+  object-fit: contain;
+  object-position: bottom center;
+  aspect-ratio: auto;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.3));
+}
+
+.id-card-texture {
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 22px;
+  opacity: 0.8;
+}
+
+.id-card-barcode {
+  left: 9px;
+  bottom: 30px;
+  z-index: 4;
+}
+
+.id-card-holo {
+  right: 10px;
+  bottom: 34px;
+  z-index: 4;
+}
+
+.id-card-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+}
+
+.id-card-name-band {
+  top: 62px;
+  bottom: 30px;
+  z-index: 6;
+  background: linear-gradient(90deg, rgba(233, 228, 214, 0), rgba(233, 228, 214, 0.85) 40%);
+}
+
+.id-card-gloss {
+  z-index: 7;
+}
+
+/* monogram printed over the headline, not a sticker */
+.id-card-monogram {
+  background: transparent;
+  border: none;
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  transform: rotate(-9deg);
+  text-shadow: 0 0 3px rgba(233, 228, 214, 0.95), 0 0 6px rgba(233, 228, 214, 0.8);
+}
+
+.lanyard-ribbon .ribbon-print {
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+.id-card-monogram {
+  font-size: 12px;
+  top: -6px;
+  left: 47%;
+  opacity: 0.85;
+}
+
+.lanyard-ribbon .ribbon-print {
+  font-size: 12px;
+  letter-spacing: 1.4px;
+}
+
+.lanyard-monogram {
+  top: 40px;
+  width: 23px;
+  height: 23px;
+  font-size: 8px;
+}
+
+/* footer maker's mark */
+.id-card-footer {
+  justify-content: flex-start;
+}
+
+.id-card-footer i {
+  margin-left: auto;
+}
+
+.id-card-footer .id-card-monogram {
+  position: static;
+  display: grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+  border: 1.3px solid #efe9da;
+  border-radius: 50%;
+  background: transparent;
+  color: #efe9da;
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 5.6px;
+  font-weight: 800;
+  letter-spacing: 0;
+  transform: none;
+  opacity: 1;
+  text-shadow: none;
+}
+
+/* card back: cream paper must beat the old dark shell */
+.id-card-holder .id-card-back {
+  background: radial-gradient(rgba(12, 12, 12, 0.09) 1px, transparent 1.1px) 0 0 / 5px 5px,
+    linear-gradient(180deg, #efe9da 0%, #e4dccb 100%);
+  color: #0b0b0b;
+}
+
+.id-card-barcode {
+  box-shadow: 0 0 0 3px #efe9da, 0 0 0 4px rgba(11, 11, 11, 0.1);
+}
+
+.id-card-barcode em {
+  text-shadow: 0 0 3px #efe9da, 0 0 3px #efe9da, 0 0 3px #efe9da;
+}
+
+.id-card-qr {
+  background: #efe9da;
+}
+
+/* card back layout: heading above the QR, hazard corner, like the reference */
+.id-card-back-row {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 24px;
+}
+
+.id-card-back-copy strong {
+  font-size: 13px;
+  line-height: 1.06;
+  letter-spacing: 0.01em;
+}
+
+.id-card-back-copy i {
+  font-size: 6.2px;
+  letter-spacing: 0.06em;
+}
+
+.id-card-qr {
+  width: 122px;
+  height: 122px;
+  padding: 4px;
+}
+
+.id-card-holder .id-card-back::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 30px;
+  height: 30px;
+  background: repeating-linear-gradient(45deg, #0b0b0b 0 3px, transparent 3px 7px);
+  opacity: 0.8;
+  border-bottom-right-radius: 6px;
+}
