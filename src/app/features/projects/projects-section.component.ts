@@ -13,6 +13,7 @@ import { PROFILE } from '../../core/data/profile';
 import { LanguageService } from '../../core/services/language.service';
 import { ProjectModalService } from '../../core/services/project-modal.service';
 import { Project } from '../../core/models/portfolio.models';
+import { GlowCardDirective } from '../../shared/directives/glow-card.directive';
 import { TranslateAriaDirective, TranslateHtmlDirective } from '../../shared/directives/translate.directive';
 
 const SWIPE_THRESHOLD_PX = 45;
@@ -21,7 +22,7 @@ const DRAG_THRESHOLD_PX = 60;
 /** 3D coverflow carousel over the project list. */
 @Component({
   selector: 'app-projects-section',
-  imports: [TranslateAriaDirective, TranslateHtmlDirective],
+  imports: [GlowCardDirective, TranslateAriaDirective, TranslateHtmlDirective],
   templateUrl: './projects-section.component.html',
   preserveWhitespaces: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

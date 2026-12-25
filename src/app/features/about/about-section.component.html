@@ -92,8 +92,31 @@
             <div id="idBadge"
               style="display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0px; will-change: transform; cursor: grab;">
 
-              <!-- Woven Strap with cyan stitched edges and low-contrast repeating text -->
-              <div class="lanyard-strap"></div>
+              <!-- Woven Strap: the box below keeps the layout, the SVG draws the ribbon so it can bend -->
+              <div class="lanyard-strap" aria-hidden="true"></div>
+              <svg id="lanyardRibbon" class="lanyard-ribbon" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id="lanyardRibbonFill" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#070d18" />
+                    <stop offset="15%" stop-color="#111a2e" />
+                    <stop offset="85%" stop-color="#0f172a" />
+                    <stop offset="100%" stop-color="#070d18" />
+                  </linearGradient>
+                  <linearGradient id="lanyardRibbonShade" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#000000" stop-opacity="0.55" />
+                    <stop offset="35%" stop-color="#000000" stop-opacity="0" />
+                    <stop offset="65%" stop-color="#000000" stop-opacity="0" />
+                    <stop offset="100%" stop-color="#000000" stop-opacity="0.55" />
+                  </linearGradient>
+                </defs>
+                <path class="ribbon-body" d="" />
+                <path class="ribbon-shade" d="" />
+                <path class="ribbon-stitch-left" d="" />
+                <path class="ribbon-stitch-right" d="" />
+              </svg>
+
+              <!-- Card assembly: hangs from the end of the ribbon and swings as one piece -->
+              <div class="lanyard-rig" id="lanyardRig">
 
               <!-- Realistic Metallic Hardware Set (Inline SVG) -->
               <div class="lanyard-hardware">
@@ -178,6 +201,9 @@
                 <img src="./data/profile.jpg" alt="Nancy Ahmed" class="id-card-photo" draggable="false" />
                 <div class="id-card-back"></div>
               </div>
+
+              </div>
+              <!-- ═══ END CARD ASSEMBLY ═══ -->
 
             </div>
             <!-- ═══ END PENDULUM ═══ -->

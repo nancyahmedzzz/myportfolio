@@ -3176,3 +3176,109 @@ app-toast,
 app-scroll-top {
   display: contents;
 }
+
+/* ── Lanyard ribbon: drawn from the simulated rope so it bends ── */
+.lanyard-strap {
+  visibility: hidden;
+}
+
+.lanyard-rig {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+}
+
+.lanyard-ribbon {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.lanyard-ribbon .ribbon-body {
+  fill: url(#lanyardRibbonFill);
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.65));
+}
+
+.lanyard-ribbon .ribbon-shade {
+  fill: url(#lanyardRibbonShade);
+}
+
+.lanyard-ribbon .ribbon-stitch-left,
+.lanyard-ribbon .ribbon-stitch-right {
+  fill: none;
+  stroke: rgba(34, 211, 238, 0.28);
+  stroke-width: 1;
+  stroke-dasharray: 4.5 4.5;
+}
+
+.id-card-holder {
+  transform-origin: 50% 0;
+}
+
+/* ── Cursor-tracking edge light for cards ── */
+.glow-card {
+  --glow-edge: 0;
+  --glow-angle: 45deg;
+  --glow-x: 50%;
+  --glow-y: 50%;
+  --glow-color-1: rgba(0, 240, 255, 0.95);
+  --glow-color-2: rgba(96, 165, 250, 0.8);
+}
+
+.glow-card__ring,
+.glow-card__bloom {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.glow-card__ring {
+  z-index: 4;
+  padding: 1.5px;
+  background: conic-gradient(
+    from calc(var(--glow-angle) + 90deg) at 50% 50%,
+    transparent 0deg,
+    var(--glow-color-1) 18deg,
+    var(--glow-color-2) 42deg,
+    transparent 68deg,
+    transparent 292deg,
+    var(--glow-color-2) 318deg,
+    var(--glow-color-1) 342deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: calc(var(--glow-edge) * var(--glow-edge));
+  transition: opacity 0.2s ease-out;
+}
+
+.glow-card__bloom {
+  z-index: 3;
+  background: radial-gradient(
+    240px circle at var(--glow-x) var(--glow-y),
+    rgba(0, 240, 255, 0.16),
+    rgba(96, 165, 250, 0.06) 42%,
+    transparent 72%
+  );
+  mix-blend-mode: screen;
+  opacity: var(--glow-edge);
+  transition: opacity 0.25s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-card__ring,
+  .glow-card__bloom {
+    display: none;
+  }
+}

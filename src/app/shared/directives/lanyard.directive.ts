@@ -1,4 +1,3 @@
-import { DOCUMENT } from '@angular/common';
 import {
   AfterViewInit,
   Directive,
@@ -7,81 +6,118 @@ import {
   inject,
 } from '@angular/core';
 
-/** Damped pendulum physics for the ID badge hanging on the about section. */
-const INITIAL_ANGLE = 4;
-const MAX_ANGLE = 70;
-const GRAVITY = 0.16;
-const DAMPING = 0.94;
+/**
+ * Lanyard physics for the ID badge in the about section.
+ *
+ * The badge hangs from a ribbon modelled as a short chain of point masses
+ * (a rope) pinned to the metal bracket. Gravity, spring tension and air drag
+ * make it swing and bounce; the card follows the end of the rope as a rigid
+ * body with its own angular momentum, so it trails, overshoots and settles like
+ * something actually hanging there. Dragging the card moves the rope end
+ * directly, which bends the ribbon and whips it on release.
+ *
+ * Everything is rendered from the simulated points: the ribbon is drawn as a
+ * filled path along the rope, and the card is transformed to the rope end.
+ * With no input the simulation settles to a straight hang, which is exactly the
+ * layout the card has in the stylesheet.
+ */
 
-const IDLE_SWAY_AMPLITUDE = 3;
-const IDLE_SWAY_PERIOD_S = 3.6;
+/** Number of rope segments between the bracket and the card clip. */
+const ROPE_SEGMENTS = 8;
+const GRAVITY = 2600;
+const AIR_DRAG = 0.35;
+const CONSTRAINT_PASSES = 6;
+const CONSTRAINT_STIFFNESS = 0.9;
+const MAX_STEP_S = 1 / 30;
 
-const SPIN_SPEED = 1.4;
-const SPIN_DURATION_MS = 1200;
+/** Slow side-to-side push that keeps the badge breathing while idle. */
+const BREEZE_ACCELERATION = 260;
+const BREEZE_PERIOD_S = 3.6;
 
-const MAX_PULL = 150;
-const STRAP_HEIGHT = 200;
-const PULL_STIFFNESS = 0.1;
-const PULL_DAMPING = 0.93;
-const BOB_AMPLITUDE = 4;
-const BOB_PERIOD_S = 1.8;
+/** Angular spring that pulls the card back to the direction of the ribbon. */
+const CARD_ANGLE_STIFFNESS = 70;
+const CARD_ANGLE_DAMPING = 7.5;
+const CARD_MAX_ANGLE = 150;
 
-const FLIP_FLING_SPEED = 1.2;
+/** Depth twist, so a swing reads as 3D rather than a flat rotation. */
+const TWIST_PER_VELOCITY = 0.055;
+const TWIST_MAX = 26;
+
 const FLIP_PULL_DISTANCE = 60;
+const FLIP_FLING_SPEED = 1.2;
 const FLIP_TURN_MS = 1500;
 
-const POINTER_SAMPLE_WINDOW_MS = 120;
-const POINTER_SAMPLE_MAX_AGE_MS = 80;
+const RIBBON_HALF_WIDTH = 12;
+const RIBBON_STITCH_INSET = 0.5;
+const RIBBON_SAMPLES_PER_SEGMENT = 6;
 
-interface AngleSample {
-  readonly angle: number;
-  readonly time: number;
+const POINTER_WINDOW_MS = 120;
+const POINTER_MAX_AGE_MS = 80;
+
+interface Point {
+  x: number;
+  y: number;
 }
 
-interface PointerSample {
-  readonly x: number;
-  readonly y: number;
-  readonly time: number;
+interface Node extends Point {
+  previousX: number;
+  previousY: number;
+  velocityX: number;
+  velocityY: number;
 }
 
-interface TimedOffset {
-  readonly startedAt: number;
+interface PointerSample extends Point {
+  time: number;
 }
 
 const clamp = (value: number, min: number, max: number): number =>
   Math.max(min, Math.min(max, value));
 
+const wrapDegrees = (value: number): number => {
+  let angle = value % 360;
+  if (angle > 180) {
+    angle -= 360;
+  }
+  if (angle < -180) {
+    angle += 360;
+  }
+  return angle;
+};
+
 @Directive({ selector: '[appLanyard]' })
 export class LanyardDirective implements AfterViewInit, OnDestroy {
   private readonly wrapper = inject<ElementRef<HTMLDivElement>>(ElementRef);
-  private readonly document = inject(DOCUMENT);
 
   private badge!: HTMLDivElement;
-  private strap: HTMLDivElement | null = null;
-  private hardware: HTMLDivElement | null = null;
-  private card: HTMLDivElement | null = null;
+  private rig!: HTMLDivElement;
+  private card!: HTMLDivElement;
+  private ribbon!: SVGElement;
+  private ribbonBody!: SVGPathElement;
+  private ribbonShade!: SVGPathElement;
+  private stitchLeft!: SVGPathElement;
+  private stitchRight!: SVGPathElement;
 
-  private readonly prefersReducedMotion =
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private readonly prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  private angle = this.prefersReducedMotion ? 0 : INITIAL_ANGLE;
+  private strapLength = 200;
+  private nodes: Node[] = [];
+  private anchor: Point = { x: 0, y: 0 };
+
+  private angle = 0;
   private omega = 0;
-  private idle = this.prefersReducedMotion ? 0 : 1;
+  private twist = 0;
+  private pull = 0;
 
   private isDragging = false;
-  private pull = 0;
-  private pullVelocity = 0;
-  private pullTarget = 0;
-  private grabY = 0;
+  private grabOffset: Point = { x: 0, y: 0 };
+  private dragTarget: Point | null = null;
+  private readonly pointerSamples: PointerSample[] = [];
 
-  private spin: (TimedOffset & { direction: number }) | null = null;
-  private flipTurn: TimedOffset | null = null;
+  private flipTurnStartedAt = 0;
   private flipExtra = 0;
   private lastShowBack = false;
 
-  private readonly angleHistory: AngleSample[] = [];
-  private readonly pointerSamples: PointerSample[] = [];
-
+  private lastFrameTime = 0;
   private animationFrameId = 0;
   private readonly cleanups: (() => void)[] = [];
 
@@ -92,37 +128,46 @@ export class LanyardDirective implements AfterViewInit, OnDestroy {
       return;
     }
     this.badge = badge;
-    this.strap = root.querySelector<HTMLDivElement>('.lanyard-strap');
-    this.hardware = root.querySelector<HTMLDivElement>('.lanyard-hardware');
-    this.card = root.querySelector<HTMLDivElement>('.id-card-holder');
-
-    if (this.strap) {
-      this.strap.style.transformOrigin = '50% 0px';
+    const rig = root.querySelector<HTMLDivElement>('#lanyardRig');
+    const card = root.querySelector<HTMLDivElement>('.id-card-holder');
+    const ribbon = root.querySelector<SVGElement>('#lanyardRibbon');
+    if (!rig || !card || !ribbon) {
+      return;
     }
-    this.setAnchor();
-    badge.style.transformOrigin = '50% 0px';
-    badge.style.transform = `rotate(${this.angle}deg)`;
+    this.rig = rig;
+    this.card = card;
+    this.ribbon = ribbon;
+    this.ribbonBody = ribbon.querySelector<SVGPathElement>('.ribbon-body')!;
+    this.ribbonShade = ribbon.querySelector<SVGPathElement>('.ribbon-shade')!;
+    this.stitchLeft = ribbon.querySelector<SVGPathElement>('.ribbon-stitch-left')!;
+    this.stitchRight = ribbon.querySelector<SVGPathElement>('.ribbon-stitch-right')!;
+
+    this.measure();
+    this.resetRope();
+    this.render();
 
     requestAnimationFrame(() => {
-      this.setAnchor();
+      this.measure();
+      this.resetRope();
+      this.render();
       requestAnimationFrame(() => {
         root.style.opacity = '1';
       });
     });
 
-    this.listen(window, 'resize', () => this.setAnchor());
-    this.listen(window, 'mousemove', (event) => this.onPointerMove(event as MouseEvent));
-    this.listen(window, 'mouseup', () => this.endDrag());
-    this.listen(window, 'touchmove', (event) => this.onTouchMove(event as TouchEvent), {
-      passive: true,
+    this.listen(window, 'resize', () => {
+      this.measure();
+      if (!this.isDragging) {
+        this.resetRope();
+      }
     });
-    this.listen(window, 'touchend', () => this.endDrag());
-    this.listen(badge, 'mousedown', (event) => this.startMouseDrag(event as MouseEvent));
-    this.listen(badge, 'touchstart', (event) => this.startTouchDrag(event as TouchEvent), {
-      passive: true,
-    });
+    this.listen(card, 'pointerdown', (event) => this.onPointerDown(event as PointerEvent));
+    this.listen(window, 'pointermove', (event) => this.onPointerMove(event as PointerEvent));
+    this.listen(window, 'pointerup', () => this.endDrag());
+    this.listen(window, 'pointercancel', () => this.endDrag());
 
-    this.animationFrameId = requestAnimationFrame(() => this.frame());
+    this.lastFrameTime = performance.now();
+    this.animationFrameId = requestAnimationFrame((time) => this.frame(time));
   }
 
   ngOnDestroy(): void {
@@ -132,86 +177,77 @@ export class LanyardDirective implements AfterViewInit, OnDestroy {
     }
   }
 
-  private listen(
-    target: EventTarget,
-    type: string,
-    handler: (event: Event) => void,
-    options?: AddEventListenerOptions,
-  ): void {
-    target.addEventListener(type, handler, options);
-    this.cleanups.push(() => target.removeEventListener(type, handler, options));
+  private listen(target: EventTarget, type: string, handler: (event: Event) => void): void {
+    target.addEventListener(type, handler);
+    this.cleanups.push(() => target.removeEventListener(type, handler));
   }
 
-  private setAnchor(): void {
-    const root = this.wrapper.nativeElement;
-    root.style.left = '50%';
-    root.style.transform = 'translateX(-50%)';
+  private measure(): void {
+    const strap = this.wrapper.nativeElement.querySelector<HTMLElement>('.lanyard-strap');
+    this.strapLength = strap?.offsetHeight || 200;
+    const badgeRect = this.badge.getBoundingClientRect();
+    const rootRect = this.wrapper.nativeElement.getBoundingClientRect();
+    this.anchor = { x: badgeRect.left - rootRect.left + badgeRect.width / 2, y: badgeRect.top - rootRect.top };
   }
 
-  private getPivot(): { x: number; y: number } {
-    const rect = this.wrapper.nativeElement.getBoundingClientRect();
-    return { x: rect.left + rect.width / 2, y: rect.top };
+  private resetRope(): void {
+    const segment = this.strapLength / ROPE_SEGMENTS;
+    this.nodes = Array.from({ length: ROPE_SEGMENTS + 1 }, (_, index) => ({
+      x: 0,
+      y: index * segment,
+      previousX: 0,
+      previousY: index * segment,
+      velocityX: 0,
+      velocityY: 0,
+    }));
+    this.angle = 0;
+    this.omega = 0;
+    this.twist = 0;
+    this.pull = 0;
   }
 
-  private startMouseDrag(event: MouseEvent): void {
-    if (this.spin) {
+  private get segmentRest(): number {
+    return this.strapLength / ROPE_SEGMENTS;
+  }
+
+  private onPointerDown(event: PointerEvent): void {
+    if (event.button !== 0 && event.pointerType === 'mouse') {
       return;
     }
-    this.beginDrag(event.clientX, event.clientY);
-    this.badge.style.cursor = 'grabbing';
+    const rect = this.wrapper.nativeElement.getBoundingClientRect();
+    const end = this.nodes[ROPE_SEGMENTS];
+    const endX = rect.left + this.anchor.x + end.x;
+    const endY = rect.top + this.anchor.y + end.y;
+    this.grabOffset = { x: event.clientX - endX, y: event.clientY - endY };
+    this.isDragging = true;
+    this.dragTarget = { x: end.x, y: end.y };
+    this.pointerSamples.length = 0;
+    this.pointerSamples.push({ x: event.clientX, y: event.clientY, time: performance.now() });
+    this.card.style.cursor = 'grabbing';
     event.preventDefault();
   }
 
-  private startTouchDrag(event: TouchEvent): void {
-    const touch = event.touches[0];
-    if (this.spin || !touch) {
-      return;
-    }
-    this.beginDrag(touch.clientX, touch.clientY);
-  }
-
-  private beginDrag(clientX: number, clientY: number): void {
-    const now = performance.now();
-    this.isDragging = true;
-    this.angleHistory.length = 0;
-    this.angleHistory.push({ angle: this.angle, time: now });
-    this.pointerSamples.length = 0;
-    this.pointerSamples.push({ x: clientX, y: clientY, time: now });
-    this.grabY = clientY;
-    this.pullTarget = 0;
-  }
-
-  private onPointerMove(event: MouseEvent): void {
+  private onPointerMove(event: PointerEvent): void {
     if (!this.isDragging) {
       return;
     }
-    this.trackDrag(event.clientX, event.clientY);
-  }
+    const rect = this.wrapper.nativeElement.getBoundingClientRect();
+    const end = this.nodes[ROPE_SEGMENTS];
+    const targetX = event.clientX - this.grabOffset.x - rect.left - this.anchor.x;
+    const targetY = event.clientY - this.grabOffset.y - rect.top - this.anchor.y;
 
-  private onTouchMove(event: TouchEvent): void {
-    const touch = event.touches[0];
-    if (!this.isDragging || !touch) {
-      return;
-    }
-    this.trackDrag(touch.clientX, touch.clientY);
-  }
+    end.velocityX = clamp((targetX - end.x) / 0.016, -6000, 6000);
+    end.velocityY = clamp((targetY - end.y) / 0.016, -6000, 6000);
+    end.previousX = end.x;
+    end.previousY = end.y;
+    end.x = targetX;
+    end.y = targetY;
+    this.dragTarget = { x: targetX, y: targetY };
 
-  private trackDrag(clientX: number, clientY: number): void {
-    const pivot = this.getPivot();
-    const rawAngle = -Math.atan2(clientX - pivot.x, clientY - pivot.y) * (180 / Math.PI);
-    this.angle = clamp(rawAngle, -MAX_ANGLE, MAX_ANGLE);
-
-    const now = performance.now();
-    this.angleHistory.push({ angle: this.angle, time: now });
-    if (this.angleHistory.length > 6) {
-      this.angleHistory.shift();
-    }
-    this.pointerSamples.push({ x: clientX, y: clientY, time: now });
+    this.pointerSamples.push({ x: event.clientX, y: event.clientY, time: performance.now() });
     if (this.pointerSamples.length > 10) {
       this.pointerSamples.shift();
     }
-
-    this.pullTarget = clamp(clientY - this.grabY, 0, MAX_PULL);
   }
 
   private endDrag(): void {
@@ -219,155 +255,264 @@ export class LanyardDirective implements AfterViewInit, OnDestroy {
       return;
     }
     this.isDragging = false;
-    this.badge.style.cursor = 'grab';
-    this.release();
-  }
+    this.dragTarget = null;
+    this.card.style.cursor = 'grab';
 
-  private release(): void {
     const now = performance.now();
-    let velocityX = 0;
-    let velocityY = 0;
+    const recent = this.pointerSamples.filter((sample) => now - sample.time <= POINTER_WINDOW_MS);
+    const first = recent[0];
+    const last = recent[recent.length - 1];
+    if (recent.length >= 2 && first && last && now - last.time <= POINTER_MAX_AGE_MS) {
+      const elapsed = Math.max(1, last.time - first.time);
+      const velocityX = (last.x - first.x) / elapsed;
+      const velocityY = (last.y - first.y) / elapsed;
+      const end = this.nodes[ROPE_SEGMENTS];
+      end.velocityX = clamp(velocityX * 1000, -5000, 5000);
+      end.velocityY = clamp(velocityY * 1000, -5000, 5000);
+      end.previousX = end.x - end.velocityX * 0.016;
+      end.previousY = end.y - end.velocityY * 0.016;
 
-    const lastSample = this.pointerSamples[this.pointerSamples.length - 1];
-    if (this.pointerSamples.length >= 2 && lastSample && now - lastSample.time <= POINTER_SAMPLE_MAX_AGE_MS) {
-      const recent = this.pointerSamples.filter(
-        (sample) => now - sample.time <= POINTER_SAMPLE_WINDOW_MS,
-      );
-      const first = recent[0];
-      const last = recent[recent.length - 1];
-      if (recent.length >= 2 && first && last) {
-        const deltaTime = last.time - first.time;
-        if (deltaTime > 0) {
-          velocityX = (last.x - first.x) / deltaTime;
-          velocityY = (last.y - first.y) / deltaTime;
-        }
+      const flungDown = velocityY >= FLIP_FLING_SPEED && velocityY > 1.3 * Math.abs(velocityX);
+      if (!this.prefersReducedMotion && (flungDown || this.pull > FLIP_PULL_DISTANCE) && !this.flipTurnStartedAt) {
+        this.flipTurnStartedAt = now;
       }
     }
+    this.pointerSamples.length = 0;
+  }
 
-    this.pullVelocity = clamp(velocityY * 4, -25, 25);
+  private frame(time: number): void {
+    const elapsed = Math.min(MAX_STEP_S, Math.max(0, (time - this.lastFrameTime) / 1000));
+    this.lastFrameTime = time;
 
-    const flungDown =
-      velocityY >= FLIP_FLING_SPEED && velocityY > 1.3 * Math.abs(velocityX);
-    if (
-      !this.prefersReducedMotion &&
-      (flungDown || this.pull > FLIP_PULL_DISTANCE) &&
-      !this.flipTurn
-    ) {
-      this.flipTurn = { startedAt: performance.now() };
+    if (!this.prefersReducedMotion) {
+      this.simulate(elapsed, time / 1000);
+    }
+    this.render();
+    this.animationFrameId = requestAnimationFrame((next) => this.frame(next));
+  }
+
+  private simulate(dt: number, seconds: number): void {
+    if (dt <= 0) {
+      return;
+    }
+    const breeze =
+      this.isDragging ? 0 : Math.sin((seconds * Math.PI * 2) / BREEZE_PERIOD_S) * BREEZE_ACCELERATION;
+    this.integrate(dt, breeze);
+    this.solveRope();
+
+    const end = this.nodes[ROPE_SEGMENTS];
+    if (this.isDragging && this.dragTarget && end) {
+      end.x = this.dragTarget.x;
+      end.y = this.dragTarget.y;
     }
 
-    if (
-      !this.prefersReducedMotion &&
-      Math.abs(velocityX) >= SPIN_SPEED &&
-      Math.abs(velocityX) > 1.3 * Math.abs(velocityY)
-    ) {
-      this.spin = { direction: velocityX > 0 ? -1 : 1, startedAt: now };
-      this.omega = 0;
-    } else if (!this.prefersReducedMotion && this.angleHistory.length >= 2) {
-      const first = this.angleHistory[0];
-      const last = this.angleHistory[this.angleHistory.length - 1];
-      const deltaTime = Math.max(8, last.time - first.time);
-      this.omega = clamp(((last.angle - first.angle) / deltaTime) * 18, -14, 14);
-    } else {
-      this.omega = 0;
+    const before = this.nodes[ROPE_SEGMENTS - 1];
+    const directionX = end.x - before.x;
+    const directionY = end.y - before.y;
+    const targetAngle = (Math.atan2(directionX, directionY) * 180) / Math.PI;
+    const difference = wrapDegrees(targetAngle - this.angle);
+    this.omega += (CARD_ANGLE_STIFFNESS * difference - CARD_ANGLE_DAMPING * this.omega) * dt;
+    this.angle = clamp(this.angle + this.omega * dt, -CARD_MAX_ANGLE, CARD_MAX_ANGLE);
+
+    const targetTwist = clamp(-end.velocityX * TWIST_PER_VELOCITY, -TWIST_MAX, TWIST_MAX);
+    this.twist += (targetTwist - this.twist) * Math.min(1, dt * 8);
+
+    this.pull = Math.max(0, end.y - this.strapLength);
+  }
+
+  /** Verlet integration: stable at any frame rate and easy to constrain. */
+  private integrate(dt: number, breeze: number): void {
+    const damping = Math.exp(-AIR_DRAG * dt);
+    const stepSquared = dt * dt;
+
+    for (let index = 1; index <= ROPE_SEGMENTS; index += 1) {
+      const node = this.nodes[index];
+      if (!node) {
+        continue;
+      }
+      if (this.isDragging && index === ROPE_SEGMENTS) {
+        continue;
+      }
+      const velocityX = (node.x - node.previousX) * damping;
+      const velocityY = (node.y - node.previousY) * damping;
+      node.previousX = node.x;
+      node.previousY = node.y;
+      node.x += velocityX + breeze * stepSquared;
+      node.y += velocityY + GRAVITY * stepSquared;
+    }
+
+    for (let index = 1; index <= ROPE_SEGMENTS; index += 1) {
+      const node = this.nodes[index];
+      if (!node) {
+        continue;
+      }
+      node.velocityX = (node.x - node.previousX) / dt;
+      node.velocityY = (node.y - node.previousY) / dt;
     }
   }
 
-  private frame(): void {
-    if (this.prefersReducedMotion) {
-      this.idle = 0;
-    } else if (this.isDragging || this.spin) {
-      this.idle += (0 - this.idle) * 0.25;
-    } else {
-      this.idle += (1 - this.idle) * 0.03;
-    }
+  /** Keeps every segment at its rest length, which is what makes the ribbon bend. */
+  private solveRope(): void {
+    const rest = this.segmentRest;
+    for (let pass = 0; pass < CONSTRAINT_PASSES; pass += 1) {
+      for (let index = 0; index < ROPE_SEGMENTS; index += 1) {
+        const head = this.nodes[index];
+        const tail = this.nodes[index + 1];
+        if (!head || !tail) {
+          continue;
+        }
+        const deltaX = tail.x - head.x;
+        const deltaY = tail.y - head.y;
+        const distance = Math.hypot(deltaX, deltaY);
+        if (distance < 0.0001) {
+          continue;
+        }
+        const correction = ((distance - rest) / distance) * CONSTRAINT_STIFFNESS;
+        const shiftX = deltaX * correction;
+        const shiftY = deltaY * correction;
 
-    if (!this.isDragging) {
-      if (!this.prefersReducedMotion) {
-        if (Math.abs(this.angle) > 0.02 || Math.abs(this.omega) > 0.002) {
-          const alpha = -GRAVITY * Math.sin(this.angle * (Math.PI / 180));
-          this.omega = (this.omega + alpha) * DAMPING;
-          this.angle += this.omega;
+        if (index === 0) {
+          tail.x -= shiftX;
+          tail.y -= shiftY;
         } else {
-          this.angle = 0;
-          this.omega = 0;
+          head.x += shiftX * 0.5;
+          head.y += shiftY * 0.5;
+          tail.x -= shiftX * 0.5;
+          tail.y -= shiftY * 0.5;
         }
-      } else {
-        this.angle = 0;
-        this.omega = 0;
-      }
-
-      this.pullVelocity = (this.pullVelocity - PULL_STIFFNESS * this.pull) * PULL_DAMPING;
-      this.pull += this.pullVelocity;
-      if (Math.abs(this.pull) < 0.05 && Math.abs(this.pullVelocity) < 0.05) {
-        this.pull = 0;
-        this.pullVelocity = 0;
-      }
-    } else {
-      this.pull += (this.pullTarget - this.pull) * 0.4;
-      this.pullVelocity = 0;
-    }
-
-    const now = performance.now();
-    const sway =
-      IDLE_SWAY_AMPLITUDE *
-      this.idle *
-      Math.sin((now / 1000) * ((2 * Math.PI) / IDLE_SWAY_PERIOD_S));
-
-    let spinOffset = 0;
-    if (this.spin) {
-      const progress = Math.min(1, (now - this.spin.startedAt) / SPIN_DURATION_MS);
-      const c1 = 1.1;
-      const c3 = c1 + 1;
-      const diff = progress - 1;
-      const eased = 1 + c3 * diff * diff * diff + c1 * diff * diff;
-      spinOffset = this.spin.direction * 360 * eased;
-      if (progress >= 1) {
-        this.spin = null;
-        spinOffset = 0;
       }
     }
 
-    if (this.flipTurn) {
-      const progress = Math.min(1, (now - this.flipTurn.startedAt) / FLIP_TURN_MS);
+    // A hard stop keeps a wild fling from throwing the badge out of the page.
+    const end = this.nodes[ROPE_SEGMENTS];
+    if (!end) {
+      return;
+    }
+    const reach = this.strapLength * 2.4;
+    if (Math.hypot(end.x, end.y) > reach) {
+      const scale = reach / Math.hypot(end.x, end.y);
+      end.x *= scale;
+      end.y *= scale;
+      end.previousX = end.x;
+      end.previousY = end.y;
+    }
+  }
+
+  private render(): void {
+    const end = this.nodes[ROPE_SEGMENTS];
+    if (!end) {
+      return;
+    }
+
+    this.drawRibbon();
+
+    this.rig.style.transform = `translate(${end.x.toFixed(2)}px, ${(end.y - this.strapLength).toFixed(2)}px) rotate(${this.angle.toFixed(3)}deg)`;
+
+    if (this.flipTurnStartedAt) {
+      const progress = Math.min(1, (performance.now() - this.flipTurnStartedAt) / FLIP_TURN_MS);
       const eased =
-        progress < 0.5
-          ? 4 * progress * progress * progress
-          : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+        progress < 0.5 ? 4 * progress * progress * progress : 1 - Math.pow(-2 * progress + 2, 3) / 2;
       this.flipExtra = 360 * eased;
       if (progress >= 1) {
-        this.flipTurn = null;
+        this.flipTurnStartedAt = 0;
         this.flipExtra = 0;
       }
     }
 
-    this.badge.style.transform = `rotate(${this.angle + sway + spinOffset}deg)`;
-
-    const bob = this.prefersReducedMotion
-      ? 0
-      : BOB_AMPLITUDE * this.idle * Math.sin((now / 1000) * ((2 * Math.PI) / BOB_PERIOD_S));
-    const offset = this.pull + bob;
-    const tilt = this.prefersReducedMotion ? 0 : clamp(offset * 0.3, -22, 22);
+    const tilt = clamp(this.pull * 0.3, -22, 22);
     const flip = tilt + this.flipExtra;
-
     const normalizedFlip = ((flip % 360) + 360) % 360;
     const showBack = normalizedFlip > 90 && normalizedFlip < 270;
-    if (this.card && showBack !== this.lastShowBack) {
+    if (showBack !== this.lastShowBack) {
       this.card.classList.toggle('show-back', showBack);
       this.lastShowBack = showBack;
     }
-
-    if (this.strap) {
-      const scaleY = Math.max(0.1, (STRAP_HEIGHT + offset) / STRAP_HEIGHT);
-      this.strap.style.transform = `scaleY(${scaleY})`;
-    }
-    if (this.hardware) {
-      this.hardware.style.transform = `translateY(${offset}px)`;
-    }
-    if (this.card) {
-      this.card.style.transform = `translateY(${offset}px) perspective(900px) rotateY(${flip}deg)`;
-    }
-
-    this.animationFrameId = requestAnimationFrame(() => this.frame());
+    this.card.style.transform = `perspective(900px) rotateY(${(flip + this.twist).toFixed(2)}deg)`;
   }
+
+  private drawRibbon(): void {
+    const points: Point[] = [{ x: 0, y: 0 }, ...this.nodes.slice(1)];
+    const smooth = resample(points, RIBBON_SAMPLES_PER_SEGMENT);
+    const left: Point[] = [];
+    const right: Point[] = [];
+
+    for (let index = 0; index < smooth.length; index += 1) {
+      const current = smooth[index]!;
+      const previous = smooth[Math.max(0, index - 1)]!;
+      const next = smooth[Math.min(smooth.length - 1, index + 1)]!;
+      let tangentX = next.x - previous.x;
+      let tangentY = next.y - previous.y;
+      const length = Math.hypot(tangentX, tangentY) || 1;
+      tangentX /= length;
+      tangentY /= length;
+      const normalX = -tangentY;
+      const normalY = tangentX;
+      left.push({ x: current.x + normalX * RIBBON_HALF_WIDTH, y: current.y + normalY * RIBBON_HALF_WIDTH });
+      right.push({ x: current.x - normalX * RIBBON_HALF_WIDTH, y: current.y - normalY * RIBBON_HALF_WIDTH });
+    }
+
+    const outline = [
+      `M ${format(left[0]!)}`,
+      ...left.slice(1).map((point) => `L ${format(point)}`),
+      ...right
+        .slice()
+        .reverse()
+        .map((point) => `L ${format(point)}`),
+      'Z',
+    ].join(' ');
+    this.ribbonBody.setAttribute('d', outline);
+    this.ribbonShade.setAttribute('d', outline);
+
+    const inner = RIBBON_HALF_WIDTH - RIBBON_STITCH_INSET;
+    this.stitchLeft.setAttribute('d', polyline(smooth, inner));
+    this.stitchRight.setAttribute('d', polyline(smooth, -inner));
+  }
+}
+
+const format = (point: Point): string => `${point.x.toFixed(2)} ${point.y.toFixed(2)}`;
+
+/** Catmull-Rom resampling, so the drawn ribbon curves instead of kinking. */
+function resample(points: Point[], samplesPerSegment: number): Point[] {
+  if (points.length < 2) {
+    return points;
+  }
+  const result: Point[] = [];
+  for (let index = 0; index < points.length - 1; index += 1) {
+    const p0 = points[Math.max(0, index - 1)]!;
+    const p1 = points[index]!;
+    const p2 = points[index + 1]!;
+    const p3 = points[Math.min(points.length - 1, index + 2)]!;
+    for (let sample = 0; sample < samplesPerSegment; sample += 1) {
+      const t = sample / samplesPerSegment;
+      const t2 = t * t;
+      const t3 = t2 * t;
+      result.push({
+        x:
+          0.5 *
+          (2 * p1.x + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
+        y:
+          0.5 *
+          (2 * p1.y + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3),
+      });
+    }
+  }
+  result.push(points[points.length - 1]!);
+  return result;
+}
+
+function polyline(points: Point[], offset: number): string {
+  const parts: string[] = [];
+  for (let index = 0; index < points.length; index += 1) {
+    const current = points[index]!;
+    const previous = points[Math.max(0, index - 1)]!;
+    const next = points[Math.min(points.length - 1, index + 1)]!;
+    let tangentX = next.x - previous.x;
+    let tangentY = next.y - previous.y;
+    const length = Math.hypot(tangentX, tangentY) || 1;
+    tangentX /= length;
+    tangentY /= length;
+    const point = { x: current.x - tangentY * offset, y: current.y + tangentX * offset };
+    parts.push(`${index === 0 ? 'M' : 'L'} ${format(point)}`);
+  }
+  return parts.join(' ');
 }

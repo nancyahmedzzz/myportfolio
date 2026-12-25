@@ -24,7 +24,7 @@
 
         <div class="proj-stage" id="projStage">
           @for (project of projects; track project.title; let i = $index) {
-          <article [class]="cardClass(i)" [attr.data-index]="i" [title]="project.title" (click)="onCardClick(i)">
+          <article [class]="cardClass(i)" appGlowCard [attr.data-index]="i" [title]="project.title" (click)="onCardClick(i)">
             <div class="proj-card-inner">
               <div class="proj-card-media">
                 <div class="proj-media-glow"></div>
