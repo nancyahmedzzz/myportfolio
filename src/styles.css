@@ -3749,3 +3749,19 @@ app-scroll-top {
     transition: none !important;
   }
 }
+
+/* One cream for the section headings: the italic accent spans inside About,
+   Experience, Services and Contact join the base words, no gradients left.
+   The hero name keeps its gradient, and buttons and links keep their blue. */
+#about .about-title .about-hello,
+#experience .work-title .italic-accent,
+#services .services-title .italic-accent,
+#contact .contact-title .italic-accent {
+  background: none !important;
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: var(--cream) !important;
+  filter: none !important;
+}
