@@ -15,6 +15,8 @@ const CLICK_SLOP_PX = 6;
 const HOLD_MS = 220;
 /** How strongly sideways travel of the badge spins it about its own axis. */
 const TURN_COUPLE = 0.55;
+/** How strongly the badge is drawn back to its slow idle arc. */
+const IDLE_PULL = 0.012;
 
 export interface Card3DOptions {
   frontTexture: string;
@@ -375,6 +377,21 @@ export class Card3D {
       this.ropePoints[0].copy(this.anchor);
     }
 
+    // Idle life: a lanyard badge never sits still. A slow arc that changes
+    // period and amplitude so it never reads as a loop, plus a little sideways
+    // push so the strap twists and the card turns on its own axis. A drag takes
+    // over completely, and the idle arc picks up wherever the drag left it.
+    if (!dragging) {
+      const now = performance.now() / 1000;
+      const arc =
+        Math.sin(now * 0.63) * 0.115 +
+        Math.sin(now * 1.07 + 1.4) * 0.045 +
+        Math.sin(now * 0.29 + 2.6) * 0.03;
+      const endPoint = this.ropePoints[ROPE_SEGMENTS];
+      endPoint.x += (arc - endPoint.x) * IDLE_PULL;
+      this.ropePoints[ROPE_SEGMENTS - 1].z += Math.sin(now * 0.47 + 0.8) * 0.0009;
+    }
+
     const attach = this.ropePoints[ROPE_SEGMENTS];
     const direction = this.tmp.copy(attach).sub(this.ropePoints[ROPE_SEGMENTS - 1]).normalize();
     this.card.position.set(attach.x, attach.y - CARD_H / 2, attach.z);
@@ -399,9 +416,9 @@ export class Card3D {
       this.turnVel += -lateral * TURN_COUPLE * dt;
       this.turnVel *= 0.985;
       this.turn += this.turnVel * dt;
-      if (Math.abs(this.turnVel) < 0.35) {
+      if (Math.abs(this.turnVel) < 0.35 && Math.abs(this.turn - Math.round(this.turn / Math.PI) * Math.PI) < 0.3) {
         const face = Math.round(this.turn / Math.PI) * Math.PI;
-        this.turn += (face - this.turn) * 0.06;
+        this.turn += (face - this.turn) * 0.02;
         this.turnVel *= 0.86;
         if (Math.abs(face - this.turn) < 0.006) this.turn = face;
       }
