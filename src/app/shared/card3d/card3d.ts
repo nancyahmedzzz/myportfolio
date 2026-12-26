@@ -11,6 +11,10 @@ const ROPE_DAMPING = 0.9975;
 const CONSTRAINT_PASSES = 10;
 const FLIP_MS = 620;
 const CLICK_SLOP_PX = 6;
+/** How long a press has to last before it counts as a hold rather than a click. */
+const HOLD_MS = 220;
+/** How strongly sideways travel of the badge spins it about its own axis. */
+const TURN_COUPLE = 0.55;
 
 export interface Card3DOptions {
   frontTexture: string;
@@ -54,6 +58,16 @@ export class Card3D {
   private flipFrom = 0;
   private flipTo = 0;
   private flipStartedAt = 0;
+  /** Yaw of the badge about its own vertical axis, in radians. */
+  private turn = 0;
+  private turnVel = 0;
+  private turnTarget: number | null = null;
+  private lastEndX = 0;
+  private lastPointerX = 0;
+  private lastPointerY = 0;
+  private pressStartedAt = 0;
+  private pressTimer = 0;
+  private holding = false;
   private readonly tmp = new THREE.Vector3();
   private readonly tmp2 = new THREE.Vector3();
   private readonly raycaster = new THREE.Raycaster();
@@ -196,11 +210,25 @@ export class Card3D {
       dragging: true,
       grabOffset: hit.point.clone().sub(this.card.position),
     };
+    this.pressStartedAt = performance.now();
+    this.lastPointerX = event.clientX;
+    this.lastPointerY = event.clientY;
+    this.holding = false;
+    window.clearTimeout(this.pressTimer);
+    this.pressTimer = window.setTimeout(() => {
+      if (!this.pointer?.dragging) return;
+      const state = this.pointer;
+      if (Math.hypot(this.lastPointerX - state.startX, this.lastPointerY - state.startY) >= CLICK_SLOP_PX) return;
+      this.holding = true;
+      this.showBack();
+    }, HOLD_MS);
   };
 
   private readonly onPointerMove = (event: PointerEvent): void => {
     const state = this.pointer;
     if (!state || state.id !== event.pointerId) return;
+    this.lastPointerX = event.clientX;
+    this.lastPointerY = event.clientY;
     const target = this.worldPointAtCardDepth(event.clientX, event.clientY);
     const end = this.ropePoints[ROPE_SEGMENTS];
     const prev = this.ropePrev[ROPE_SEGMENTS];
@@ -212,8 +240,14 @@ export class Card3D {
     const state = this.pointer;
     if (!state || state.id !== event.pointerId) return;
     const moved = Math.hypot(event.clientX - state.startX, event.clientY - state.startY);
+    window.clearTimeout(this.pressTimer);
     this.pointer = null;
     this.renderer.domElement.style.cursor = 'grab';
+    if (this.holding) {
+      this.holding = false;
+      this.showFace();
+      return;
+    }
     if (moved < CLICK_SLOP_PX) this.flip();
   };
 
@@ -241,10 +275,29 @@ export class Card3D {
   }
 
   private flip(): void {
+    const face = Math.round(this.turn / Math.PI);
+    const target = (Math.abs(face) % 2 === 0 ? face + 1 : face) * Math.PI;
+    this.turnTarget = target;
     this.flipFrom = this.card.rotation.y;
-    this.flipTo = this.card.rotation.y + Math.PI;
+    this.flipTo = target;
     this.flipStartedAt = performance.now();
     this.options.onFlip?.();
+  }
+
+  /** Turn the badge so its back faces the visitor, and keep it there. */
+  private showBack(): void {
+    const face = Math.round(this.turn / Math.PI);
+    const target = (Math.abs(face) % 2 === 0 ? face + 1 : face) * Math.PI;
+    this.turnTarget = target;
+    this.flipStartedAt = 0;
+    this.options.onFlip?.();
+  }
+
+  /** Turn the badge back to its face after a hold is released. */
+  private showFace(): void {
+    const face = Math.round(this.turn / Math.PI);
+    const target = (Math.abs(face) % 2 === 0 ? face : face - 1) * Math.PI;
+    this.turnTarget = target;
   }
 
   private step(dt: number): void {
@@ -283,10 +336,35 @@ export class Card3D {
     this.card.position.set(attach.x, attach.y - CARD_H / 2, attach.z);
 
     const tilt = Math.atan2(direction.x, -direction.y);
+
+    // The swing drives the spin: a badge on a lanyard turns as it travels, so
+    // the face, the edge, the back and the edge come round in turn.
+    const endX = attach.x;
+    const lateral = (endX - this.lastEndX) / Math.max(dt, 1e-4);
+    this.lastEndX = endX;
+
+    if (this.turnTarget !== null) {
+      const delta = this.turnTarget - this.turn;
+      this.turn += delta * 0.14;
+      this.turnVel = 0;
+      if (Math.abs(delta) < 0.012) {
+        this.turn = this.turnTarget;
+        this.turnTarget = null;
+      }
+    } else {
+      this.turnVel += -lateral * TURN_COUPLE * dt;
+      this.turnVel *= 0.985;
+      this.turn += this.turnVel * dt;
+      if (Math.abs(this.turnVel) < 0.35) {
+        const face = Math.round(this.turn / Math.PI) * Math.PI;
+        this.turn += (face - this.turn) * 0.025;
+        this.turnVel *= 0.9;
+      }
+    }
+    this.card.rotation.y = this.turn;
+
     if (this.flipStartedAt) {
       const progress = Math.min(1, (performance.now() - this.flipStartedAt) / FLIP_MS);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      this.card.rotation.y = this.flipFrom + (this.flipTo - this.flipFrom) * eased;
       if (progress >= 1) this.flipStartedAt = 0;
     }
     this.card.rotation.z += (tilt - this.card.rotation.z) * 0.45;
