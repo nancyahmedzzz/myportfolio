@@ -5,7 +5,7 @@ const CARD_W = 2.4;
 const CARD_H = 3.5;
 const CARD_T = 0.06;
 const ROPE_SEGMENTS = 9;
-const ROPE_LENGTH = 1.5;
+const ROPE_LENGTH = 1.58;
 const GRAVITY = -9.6;
 const ROPE_DAMPING = 0.952;
 const CONSTRAINT_PASSES = 10;
@@ -75,7 +75,7 @@ export class Card3D {
     canvas.style.cursor = 'grab';
     host.appendChild(canvas);
 
-    this.camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+    this.camera = new THREE.PerspectiveCamera(26.5, 1, 0.1, 100);
     this.camera.position.set(0, 0, 11);
     this.camera.lookAt(0, -0.2, 0);
 
@@ -120,10 +120,21 @@ export class Card3D {
       'position',
       new THREE.BufferAttribute(new Float32Array((ROPE_SEGMENTS + 1) * 2 * 3), 3)
     );
+    this.strapGeometry.setAttribute(
+      'uv',
+      new THREE.BufferAttribute(new Float32Array((ROPE_SEGMENTS + 1) * 2 * 2), 2)
+    );
+    const strapTexture = loader.load('./data/card-strap.png');
+    strapTexture.colorSpace = THREE.SRGBColorSpace;
+    strapTexture.flipY = false;
+    strapTexture.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+    this.disposables.push(strapTexture);
     const strapMaterial = new THREE.MeshStandardMaterial({
-      color: 0x1b2430,
-      roughness: 0.85,
-      metalness: 0.1,
+      map: strapTexture,
+      transparent: true,
+      alphaTest: 0.04,
+      roughness: 0.8,
+      metalness: 0.15,
       side: THREE.DoubleSide,
     });
     this.disposables.push(strapMaterial);
@@ -285,7 +296,8 @@ export class Card3D {
 
   private updateStrap(): void {
     const positions = this.strapGeometry.getAttribute('position') as any;
-    const halfWidth = 0.075;
+    const uvs = this.strapGeometry.getAttribute('uv') as any;
+    const halfWidth = 0.234;
     const normal = new THREE.Vector3();
     const tangent = new THREE.Vector3();
     for (let i = 0; i <= ROPE_SEGMENTS; i += 1) {
@@ -296,8 +308,12 @@ export class Card3D {
       normal.set(-tangent.y, tangent.x, 0).normalize().multiplyScalar(halfWidth);
       positions.setXYZ(i * 2, point.x + normal.x, point.y + normal.y, point.z);
       positions.setXYZ(i * 2 + 1, point.x - normal.x, point.y - normal.y, point.z);
+      const v = i / ROPE_SEGMENTS;
+      uvs.setXY(i * 2, 0, v);
+      uvs.setXY(i * 2 + 1, 1, v);
     }
     positions.needsUpdate = true;
+    uvs.needsUpdate = true;
     const index: number[] = [];
     for (let i = 0; i < ROPE_SEGMENTS; i += 1) {
       const a = i * 2;
