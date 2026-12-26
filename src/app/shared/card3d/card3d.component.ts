@@ -28,8 +28,8 @@ export class Card3DComponent implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     this.card = new Card3D(this.host.nativeElement, {
-      frontTexture: './data/card-front.jpg',
-      backTexture: './data/card-back.png',
+      frontTexture: './data/card-front.webp',
+      backTexture: './data/card-back.webp',
     });
   }
 
