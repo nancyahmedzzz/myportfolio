@@ -1,6 +1,5 @@
 import { DOCUMENT } from '@angular/common';
 import { AfterViewInit, ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { ClickSoundService } from './core/services/click-sound.service';
 import { RevealService } from './core/services/reveal.service';
 import { SpaceBackgroundComponent } from './features/background/space-background.component';
 import { AstrolabeDecoComponent } from './features/astrolabe/astrolabe-deco.component';
@@ -47,10 +46,8 @@ const FIRST_PAINT_REVEAL_MARGIN_PX = 100;
 export class App implements AfterViewInit {
   private readonly document = inject(DOCUMENT);
   private readonly reveal = inject(RevealService);
-  private readonly clickSound = inject(ClickSoundService);
 
   ngAfterViewInit(): void {
-    this.clickSound.listenForClicks();
     setTimeout(
       () => this.reveal.revealAboveTheFold(this.document.body, FIRST_PAINT_REVEAL_MARGIN_PX),
       FIRST_PAINT_REVEAL_DELAY_MS,

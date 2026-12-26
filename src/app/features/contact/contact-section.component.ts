@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, signal
 import { PROFILE } from '../../core/data/profile';
 import { LanguageService } from '../../core/services/language.service';
 import { ToastService } from '../../core/services/toast.service';
-import { GlowCardDirective } from '../../shared/directives/glow-card.directive';
 import { TranslateDirective, TranslateHtmlDirective } from '../../shared/directives/translate.directive';
 
 const COPY_FEEDBACK_MS = 2200;
@@ -10,7 +9,7 @@ const COPY_FEEDBACK_MS = 2200;
 /** Contact section, including the copy-email action. */
 @Component({
   selector: 'app-contact-section',
-  imports: [GlowCardDirective, TranslateDirective, TranslateHtmlDirective],
+  imports: [TranslateDirective, TranslateHtmlDirective],
   templateUrl: './contact-section.component.html',
   preserveWhitespaces: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
