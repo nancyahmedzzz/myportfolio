@@ -3273,31 +3273,16 @@ app-scroll-top {
   flex: none;
 }
 /* ========================================================
-   Selected Work slider (mockup of 26 Dec, 02:53) and the
-   cream heading colour sampled from that mockup (#F6EEDA)
+   Selected work slider (mockup of 26 Dec, 02:53)
+   Colours come from the site's own palette: navy surfaces,
+   white text and the cyan-to-blue accent.
 ======================================================== */
 :root {
-  --cream: #F6EEDA;
-  --work-band: #0D1424;
-  --work-band-2: #0A0F1C;
-  --work-shadow: #323641;
-  --work-watermark: #171D2B;
+  --work-band: var(--bg-2);
+  --work-band-2: var(--bg);
+  --work-shadow: var(--line-strong);
+  --work-watermark: var(--bg-3);
   --display-cond: "Archivo", "Bricolage Grotesque", system-ui, sans-serif;
-}
-
-/* Cream headings: About, Experience, Services, Contact and the mono labels.
-   Only the colour changes; layout, accents and sizes stay as they were. */
-#about .about-title,
-#experience .work-title,
-#services .services-title,
-#contact .contact-title,
-.section-label {
-  color: var(--cream);
-}
-
-/* Light theme keeps its navy headings, they are the legible pair on a light page. */
-:root[data-theme="light"] #about .about-title {
-  color: #0b1a33;
 }
 
 /* ---------- band ---------- */
@@ -3307,8 +3292,8 @@ app-scroll-top {
   padding: 128px 0 96px;
   overflow: hidden;
   background: var(--work-band);
-  border-top: 1px solid rgba(246, 238, 218, 0.1);
-  border-bottom: 1px solid rgba(246, 238, 218, 0.1);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   direction: ltr;
 }
 
@@ -3353,7 +3338,7 @@ app-scroll-top {
   gap: 9px;
   padding: 10px 15px;
   background: var(--work-band-2);
-  color: var(--cream);
+  color: var(--fg);
   font-family: var(--mono);
   font-size: 10.5px;
   font-weight: 500;
@@ -3362,7 +3347,7 @@ app-scroll-top {
 }
 
 .work-label-sep {
-  color: rgba(246, 238, 218, 0.45);
+  color: var(--fg-dim);
 }
 
 .work-counter {
@@ -3373,11 +3358,11 @@ app-scroll-top {
   font-family: var(--mono);
   font-size: 13px;
   letter-spacing: 0.14em;
-  color: rgba(246, 238, 218, 0.45);
+  color: var(--fg-muted);
 }
 
 .work-counter-cur {
-  color: var(--cream);
+  color: var(--fg);
   font-weight: 600;
 }
 
@@ -3392,27 +3377,27 @@ app-scroll-top {
   height: 44px;
   display: grid;
   place-items: center;
-  border: 2px solid var(--cream);
+  border: 2px solid var(--accent);
   background: transparent;
-  color: var(--cream);
+  color: var(--accent);
   font-size: 12px;
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .work-arrow-next {
-  background: var(--cream);
-  color: var(--work-band);
+  background: var(--accent);
+  color: var(--bg);
 }
 
 .work-arrow-prev:hover {
-  background: var(--cream);
-  color: var(--work-band);
+  background: var(--accent);
+  color: var(--bg);
 }
 
 .work-arrow-next:hover {
   background: transparent;
-  color: var(--cream);
+  color: var(--accent);
 }
 
 .work-arrow:active {
@@ -3422,7 +3407,7 @@ app-scroll-top {
 .work-arrow:focus-visible,
 .work-dash:focus-visible,
 .work-live:focus-visible {
-  outline: 2px solid var(--cream);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -3460,8 +3445,8 @@ app-scroll-top {
 .work-frame {
   position: relative;
   aspect-ratio: 1024 / 471;
-  border: 3px solid var(--cream);
-  background: #000;
+  border: 3px solid var(--accent);
+  background: var(--bg);
   box-shadow: 12px 12px 0 var(--work-shadow);
   transition: box-shadow 0.3s ease;
 }
@@ -3486,15 +3471,15 @@ app-scroll-top {
   right: 16px;
   z-index: 3;
   padding: 5px 12px 4px;
-  background: var(--cream);
-  color: var(--work-band);
+  background: var(--accent);
+  color: var(--bg);
   font-family: var(--mono);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   transform: rotate(-2.5deg);
-  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4);
+  box-shadow: 3px 3px 0 color-mix(in oklch, var(--bg) 70%, transparent);
 }
 
 .work-caption {
@@ -3517,7 +3502,7 @@ app-scroll-top {
   font-size: clamp(48px, 5.4vw, 78px);
   line-height: 0.78;
   letter-spacing: -0.02em;
-  color: var(--cream);
+  color: var(--accent);
 }
 
 .work-name {
@@ -3529,7 +3514,7 @@ app-scroll-top {
   line-height: 0.96;
   letter-spacing: -0.01em;
   text-transform: uppercase;
-  color: var(--cream);
+  color: var(--accent);
 }
 
 .work-desc {
@@ -3538,7 +3523,7 @@ app-scroll-top {
   max-width: 56ch;
   font-size: 14.5px;
   line-height: 1.45;
-  color: rgba(246, 238, 218, 0.6);
+  color: var(--fg-muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -3552,8 +3537,8 @@ app-scroll-top {
   gap: 9px;
   margin-top: 4px;
   padding: 10px 15px;
-  border: 2px solid var(--cream);
-  color: var(--cream);
+  border: 2px solid var(--accent);
+  color: var(--accent);
   font-family: var(--mono);
   font-size: 10px;
   font-weight: 600;
@@ -3569,8 +3554,8 @@ app-scroll-top {
 }
 
 .work-live:hover {
-  background: var(--cream);
-  color: var(--work-band);
+  background: var(--accent);
+  color: var(--bg);
 }
 
 /* ---------- dash position row ---------- */
@@ -3587,47 +3572,35 @@ app-scroll-top {
   height: 4px;
   padding: 0;
   border: 0;
-  background: rgba(246, 238, 218, 0.18);
+  background: var(--line);
   cursor: pointer;
   transition: background-color 0.3s ease, width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .work-dash:hover {
-  background: rgba(246, 238, 218, 0.45);
+  background: var(--line-strong);
 }
 
 .work-dash.is-active {
   width: 78px;
-  background: var(--cream);
+  background: var(--accent);
 }
 
-/* ---------- GitHub banner inside the navy band ---------- */
+/* ---------- GitHub banner inside the band ---------- */
 #work .work-banner {
-  border-color: rgba(246, 238, 218, 0.28);
-  background: rgba(10, 15, 28, 0.6);
-  color: var(--cream);
+  border-color: color-mix(in oklch, var(--accent) 32%, var(--line));
+  background: color-mix(in oklch, var(--bg) 55%, transparent);
+  color: var(--fg);
 }
 
 #work .work-banner-label {
-  color: rgba(246, 238, 218, 0.55);
+  color: var(--fg-muted);
 }
 
 #work .work-banner-arrow {
-  border-color: rgba(246, 238, 218, 0.28);
-  background: transparent;
-  color: var(--cream);
-}
-
-:root[data-theme="light"] #work .work-banner {
-  border-color: rgba(246, 238, 218, 0.28) !important;
-  background: rgba(10, 15, 28, 0.6) !important;
-  color: var(--cream) !important;
-}
-
-:root[data-theme="light"] #work .work-banner-arrow {
-  border-color: rgba(246, 238, 218, 0.28) !important;
-  background: transparent !important;
-  color: var(--cream) !important;
+  border-color: var(--line);
+  background: var(--bg-2);
+  color: var(--fg);
 }
 
 /* ---------- small screens ---------- */
@@ -3748,20 +3721,4 @@ app-scroll-top {
   .work-banner {
     transition: none !important;
   }
-}
-
-/* One cream for the section headings: the italic accent spans inside About,
-   Experience, Services and Contact join the base words, no gradients left.
-   The hero name keeps its gradient, and buttons and links keep their blue. */
-#about .about-title .about-hello,
-#experience .work-title .italic-accent,
-#services .services-title .italic-accent,
-#contact .contact-title .italic-accent {
-  background: none !important;
-  background-image: none !important;
-  -webkit-background-clip: border-box !important;
-  background-clip: border-box !important;
-  -webkit-text-fill-color: currentColor !important;
-  color: var(--cream) !important;
-  filter: none !important;
 }
