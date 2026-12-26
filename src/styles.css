@@ -3176,3 +3176,1172 @@ app-toast,
 app-scroll-top {
   display: contents;
 }
+
+/* ── Lanyard ribbon: drawn from the simulated rope so it bends ── */
+.lanyard-strap {
+  visibility: hidden;
+}
+
+.lanyard-rig {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+}
+
+.lanyard-ribbon {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.lanyard-ribbon .ribbon-body {
+  fill: url(#lanyardRibbonFill);
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.65));
+}
+
+.lanyard-ribbon .ribbon-shade {
+  fill: url(#lanyardRibbonShade);
+}
+
+.lanyard-ribbon .ribbon-stitch-left,
+.lanyard-ribbon .ribbon-stitch-right {
+  fill: none;
+  stroke: rgba(34, 211, 238, 0.28);
+  stroke-width: 1;
+  stroke-dasharray: 4.5 4.5;
+}
+
+.id-card-holder {
+  transform-origin: 50% 0;
+}
+
+/* ── Cursor-tracking edge light for cards ── */
+.glow-card {
+  --glow-edge: 0;
+  --glow-angle: 45deg;
+  --glow-x: 50%;
+  --glow-y: 50%;
+  --glow-color-1: rgba(0, 240, 255, 0.95);
+  --glow-color-2: rgba(96, 165, 250, 0.8);
+}
+
+.glow-card__ring,
+.glow-card__bloom {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.glow-card__ring {
+  z-index: 4;
+  padding: 1.5px;
+  background: conic-gradient(
+    from calc(var(--glow-angle) + 90deg) at 50% 50%,
+    transparent 0deg,
+    var(--glow-color-1) 18deg,
+    var(--glow-color-2) 42deg,
+    transparent 68deg,
+    transparent 292deg,
+    var(--glow-color-2) 318deg,
+    var(--glow-color-1) 342deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: calc(var(--glow-edge) * var(--glow-edge));
+  transition: opacity 0.2s ease-out;
+}
+
+.glow-card__bloom {
+  z-index: 3;
+  background: radial-gradient(
+    240px circle at var(--glow-x) var(--glow-y),
+    rgba(0, 240, 255, 0.16),
+    rgba(96, 165, 250, 0.06) 42%,
+    transparent 72%
+  );
+  mix-blend-mode: screen;
+  opacity: var(--glow-edge);
+  transition: opacity 0.25s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-card__ring,
+  .glow-card__bloom {
+    display: none;
+  }
+}
+
+/* ── ID card: conference-badge look (paper face, black frame, printed type) ── */
+.lanyard-strap {
+  width: 34px;
+}
+
+.lanyard-ribbon .ribbon-print {
+  fill: #f4f6f8;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 2.4px;
+  opacity: 0.9;
+}
+
+.id-card-holder {
+  width: 290px;
+  aspect-ratio: 0.68;
+  padding: 0;
+  border: 5px solid #0b0b0b;
+  border-radius: 18px;
+  background: #e9e4d6;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 30px rgba(14, 165, 233, 0.12),
+    inset 0 1px 2px rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+  position: relative;
+  margin-top: -14px;
+  z-index: 3;
+}
+
+.id-card-front {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  color: #0b0b0b;
+  background: radial-gradient(rgba(12, 12, 12, 0.09) 1px, transparent 1.1px) 0 0 / 5px 5px,
+    linear-gradient(180deg, #efe9da 0%, #e4dccb 100%);
+}
+
+.id-card-slot {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 46px;
+  height: 11px;
+  border-radius: 999px;
+  background: #14140f;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9);
+  z-index: 6;
+}
+
+.id-card-slot--back {
+  top: 9px;
+}
+
+.id-card-topline {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 26px 9px 0 9px;
+}
+
+.id-card-junior {
+  background: #0b0b0b;
+  color: #efe9da;
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  padding: 3px 7px;
+  border-radius: 2px;
+  transform: rotate(-2.5deg);
+}
+
+.id-card-emblem {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.id-card-emblem svg {
+  width: 13px;
+  height: 14px;
+}
+
+.id-card-emblem em {
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 4.6px;
+  line-height: 1.25;
+  letter-spacing: 0.1em;
+  text-align: right;
+  color: #33454c;
+}
+
+.id-card-headline-row {
+  position: relative;
+  padding: 0 9px;
+  margin-top: -2px;
+}
+
+.id-card-headline {
+  display: block;
+  font-family: var(--display);
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 0.82;
+  transform: scaleY(1.06);
+  transform-origin: left top;
+  color: #0b0b0b;
+}
+
+.id-card-monogram {
+  position: absolute;
+  left: 46%;
+  top: -1px;
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  transform: rotate(-8deg);
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  color: #0b0b0b;
+  background: #e9e4d6;
+  border: 1.5px solid #0b0b0b;
+  border-radius: 50%;
+}
+
+.id-card-name-band {
+  position: absolute;
+  right: 4px;
+  top: 64px;
+  bottom: 92px;
+  writing-mode: vertical-rl;
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: #0b0b0b;
+  border-left: 1px solid rgba(11, 11, 11, 0.3);
+  padding-left: 4px;
+  z-index: 4;
+}
+
+.id-card-media {
+  position: relative;
+  flex: 1;
+  margin: 5px 22px 0 9px;
+  border: 1px solid rgba(11, 11, 11, 0.4);
+  overflow: hidden;
+  background: #cfd6d2;
+}
+
+.id-card-photo {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  object-position: 50% 12%;
+  filter: saturate(0.92) contrast(1.04);
+  display: block;
+}
+
+.id-card-texture {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 16px;
+  background: repeating-linear-gradient(112deg, #1f6f8b 0 3px, #14505f 3px 6px);
+  opacity: 0.9;
+  z-index: 2;
+}
+
+.id-card-barcode {
+  position: absolute;
+  left: 4px;
+  bottom: 6px;
+  width: 62px;
+  height: 17px;
+  background: repeating-linear-gradient(
+    90deg,
+    #0b0b0b 0 1px,
+    transparent 1px 2px,
+    #0b0b0b 2px 4px,
+    transparent 4px 5px,
+    #0b0b0b 5px 5.5px,
+    transparent 5.5px 7px
+  );
+  z-index: 3;
+}
+
+.id-card-barcode em {
+  position: absolute;
+  left: 0;
+  bottom: -9px;
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 4.6px;
+  letter-spacing: 0.12em;
+  color: #0b0b0b;
+  white-space: nowrap;
+}
+
+.id-card-holo {
+  position: absolute;
+  right: 7px;
+  bottom: 9px;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: conic-gradient(#f0abfc, #67e8f9, #fde68a, #86efac, #f0abfc);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  filter: saturate(1.5) contrast(1.1);
+  opacity: 0.85;
+  mix-blend-mode: screen;
+  z-index: 3;
+}
+
+.id-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: #0b0b0b;
+  color: #efe9da;
+  padding: 6px 9px;
+  font-family: var(--mono);
+  font-size: 6.8px;
+  letter-spacing: 0.1em;
+}
+
+.id-card-footer strong {
+  font-weight: 800;
+}
+
+.id-card-footer i {
+  font-style: normal;
+  opacity: 0.72;
+}
+
+.id-card-gloss {
+  z-index: 5;
+}
+
+/* ── card back: scan panel ── */
+.id-card-back {
+  display: none;
+  position: absolute;
+  inset: 0;
+  padding: 30px 10px 10px;
+  color: #0b0b0b;
+  background: radial-gradient(rgba(12, 12, 12, 0.09) 1px, transparent 1.1px) 0 0 / 5px 5px,
+    linear-gradient(180deg, #efe9da 0%, #e4dccb 100%);
+}
+
+.id-card-holder.show-back .id-card-back {
+  display: block;
+}
+
+.id-card-holder.show-back .id-card-front {
+  visibility: hidden;
+}
+
+.id-card-back-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.id-card-qr {
+  width: 104px;
+  height: 104px;
+  padding: 5px;
+  background: #fff;
+  border: 1px solid rgba(11, 11, 11, 0.5);
+  flex: none;
+}
+
+.id-card-qr img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.id-card-back-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.id-card-back-scan {
+  align-self: flex-start;
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  background: #0b0b0b;
+  color: #efe9da;
+  padding: 2px 6px;
+}
+
+.id-card-back-copy strong {
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.id-card-back-copy i {
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 6px;
+  letter-spacing: 0.06em;
+  color: #33454c;
+}
+
+.id-card-name-band--back {
+  top: 150px;
+  bottom: 44px;
+}
+
+.id-card-barcode--back {
+  left: 10px;
+  bottom: 14px;
+  width: 90px;
+}
+
+/* Cards that already carry their own animated border keep it, and the
+   pointer light rides on top as a thinner arc so the two read as one frame. */
+.service-card .glow-card__ring {
+  padding: 1px;
+  opacity: calc(var(--glow-edge) * var(--glow-edge) * 0.9);
+}
+
+.service-card .glow-card__bloom {
+  opacity: calc(var(--glow-edge) * 0.9);
+}
+
+.contact-social .glow-card__ring,
+.connect-card .glow-card__ring,
+.work-banner .glow-card__ring {
+  padding: 1px;
+}
+
+/* headline sits on the paper above the photo, never under it */
+.id-card-headline-row {
+  padding: 2px 9px 7px;
+  margin-top: 0;
+}
+
+.id-card-headline {
+  font-size: 36px;
+  line-height: 1;
+  transform: none;
+  letter-spacing: -0.04em;
+}
+
+.id-card-monogram {
+  left: 44%;
+  top: 1px;
+  width: 27px;
+  height: 27px;
+  font-size: 12px;
+}
+
+.id-card-media {
+  margin-top: 0;
+}
+
+/* monogram: printed mark over the headline, not a sticker */
+.id-card-monogram {
+  background: transparent;
+  border: none;
+  font-style: italic;
+  font-size: 19px;
+  letter-spacing: -0.08em;
+  transform: rotate(-9deg);
+  text-shadow: 0 0 2px rgba(233, 228, 214, 0.9);
+}
+
+/* ── cut-out portrait: she stands in the card, not in a framed window ── */
+.id-card-media {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 40%;
+  bottom: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 2;
+}
+
+.id-card-photo {
+  height: 100%;
+  width: auto;
+  max-width: 86%;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.28));
+  aspect-ratio: auto;
+}
+
+.id-card-texture {
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 22px;
+  opacity: 0.85;
+}
+
+.id-card-barcode {
+  left: 9px;
+  bottom: 30px;
+  z-index: 4;
+}
+
+.id-card-holo {
+  right: 10px;
+  bottom: 34px;
+  z-index: 4;
+}
+
+.id-card-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+}
+
+.id-card-name-band {
+  top: 62px;
+  bottom: 30px;
+  z-index: 6;
+  background: linear-gradient(90deg, rgba(233, 228, 214, 0), rgba(233, 228, 214, 0.85) 40%);
+}
+
+.id-card-gloss {
+  z-index: 7;
+}
+
+/* ── strap: wider woven ribbon, bold printed name, printed monogram ── */
+.lanyard-strap {
+  width: 38px;
+}
+
+.lanyard-ribbon .ribbon-weave {
+  opacity: 0.9;
+}
+
+.lanyard-ribbon .ribbon-print {
+  fill: #f6f8fa;
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  opacity: 0.96;
+}
+
+.lanyard-ribbon .ribbon-logo text {
+  fill: #f6f8fa;
+  font-family: var(--display);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+/* ── card back: same paper, same frame, scan panel ── */
+.id-card-emblem--back {
+  position: absolute;
+  top: 26px;
+  right: 9px;
+}
+
+.id-card-back {
+  padding: 26px 10px 0;
+}
+
+.id-card-back-row {
+  margin-top: 34px;
+}
+
+.id-card-back-copy strong {
+  font-size: 12px;
+  line-height: 1.05;
+}
+
+.id-card-qr {
+  width: 112px;
+  height: 112px;
+}
+
+.id-card-name-band--back {
+  top: 30px;
+  bottom: 30px;
+}
+
+.id-card-barcode--back {
+  left: 10px;
+  bottom: 34px;
+}
+
+/* ── strap print details ── */
+.lanyard-ribbon .ribbon-stitch-left,
+.lanyard-ribbon .ribbon-stitch-right {
+  stroke: transparent;
+}
+
+.lanyard-ribbon .ribbon-print {
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+}
+
+.lanyard-monogram {
+  position: absolute;
+  top: 46px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #f4f6f8;
+  border-radius: 50%;
+  color: #f4f6f8;
+  font-family: var(--display);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* ── cut-out portrait: she stands in the card ── */
+.id-card-media {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 38%;
+  bottom: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 2;
+}
+
+.id-card-photo {
+  height: 100%;
+  width: auto;
+  max-width: 88%;
+  object-fit: contain;
+  object-position: bottom center;
+  aspect-ratio: auto;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.3));
+}
+
+.id-card-texture {
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 22px;
+  opacity: 0.8;
+}
+
+.id-card-barcode {
+  left: 9px;
+  bottom: 30px;
+  z-index: 4;
+}
+
+.id-card-holo {
+  right: 10px;
+  bottom: 34px;
+  z-index: 4;
+}
+
+.id-card-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+}
+
+.id-card-name-band {
+  top: 62px;
+  bottom: 30px;
+  z-index: 6;
+  background: linear-gradient(90deg, rgba(233, 228, 214, 0), rgba(233, 228, 214, 0.85) 40%);
+}
+
+.id-card-gloss {
+  z-index: 7;
+}
+
+/* monogram printed over the headline, not a sticker */
+.id-card-monogram {
+  background: transparent;
+  border: none;
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  transform: rotate(-9deg);
+  text-shadow: 0 0 3px rgba(233, 228, 214, 0.95), 0 0 6px rgba(233, 228, 214, 0.8);
+}
+
+.lanyard-ribbon .ribbon-print {
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+.id-card-monogram {
+  font-size: 12px;
+  top: -6px;
+  left: 47%;
+  opacity: 0.85;
+}
+
+.lanyard-ribbon .ribbon-print {
+  font-size: 12px;
+  letter-spacing: 1.4px;
+}
+
+.lanyard-monogram {
+  top: 40px;
+  width: 23px;
+  height: 23px;
+  font-size: 8px;
+}
+
+/* footer maker's mark */
+.id-card-footer {
+  justify-content: flex-start;
+}
+
+.id-card-footer i {
+  margin-left: auto;
+}
+
+.id-card-footer .id-card-monogram {
+  position: static;
+  display: grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+  border: 1.3px solid #efe9da;
+  border-radius: 50%;
+  background: transparent;
+  color: #efe9da;
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 5.6px;
+  font-weight: 800;
+  letter-spacing: 0;
+  transform: none;
+  opacity: 1;
+  text-shadow: none;
+}
+
+/* card back: cream paper must beat the old dark shell */
+.id-card-holder .id-card-back {
+  background: radial-gradient(rgba(12, 12, 12, 0.09) 1px, transparent 1.1px) 0 0 / 5px 5px,
+    linear-gradient(180deg, #efe9da 0%, #e4dccb 100%);
+  color: #0b0b0b;
+}
+
+.id-card-barcode {
+  box-shadow: 0 0 0 3px #efe9da, 0 0 0 4px rgba(11, 11, 11, 0.1);
+}
+
+.id-card-barcode em {
+  text-shadow: 0 0 3px #efe9da, 0 0 3px #efe9da, 0 0 3px #efe9da;
+}
+
+.id-card-qr {
+  background: #efe9da;
+}
+
+/* card back layout: heading above the QR, hazard corner, like the reference */
+.id-card-back-row {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 24px;
+}
+
+.id-card-back-copy strong {
+  font-size: 13px;
+  line-height: 1.06;
+  letter-spacing: 0.01em;
+}
+
+.id-card-back-copy i {
+  font-size: 6.2px;
+  letter-spacing: 0.06em;
+}
+
+.id-card-qr {
+  width: 122px;
+  height: 122px;
+  padding: 4px;
+}
+
+.id-card-holder .id-card-back::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 30px;
+  height: 30px;
+  background: repeating-linear-gradient(45deg, #0b0b0b 0 3px, transparent 3px 7px);
+  opacity: 0.8;
+  border-bottom-right-radius: 6px;
+}
+
+/* ══ card v3: portrait fills the card, printed elements matched to the reference ══ */
+
+/* she fills the card; the headline runs behind her head, as his does */
+.id-card-media {
+  top: 15%;
+}
+
+.id-card-photo {
+  height: 106%;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  object-position: bottom center;
+}
+
+/* full name printed across the bottom of the photo, like his */
+.id-card-nameprint {
+  position: absolute;
+  left: 7px;
+  right: 28px;
+  bottom: 32px;
+  z-index: 4;
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: 0.005em;
+  color: #0b0b0b;
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 rgba(233, 228, 214, 0.65);
+  pointer-events: none;
+}
+
+/* the vertical band is the department, not the name, like his JARINGAN */
+.id-card-name-band {
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding-left: 6px;
+}
+
+/* small punched rivets at the band ends */
+.id-card-name-band::before,
+.id-card-name-band::after {
+  content: "";
+  position: absolute;
+  left: 52%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #0b0b0b;
+  transform: translateX(-50%);
+}
+
+.id-card-name-band::before { top: -8px; }
+.id-card-name-band::after { bottom: -8px; }
+
+/* hazard stripes beside the JUNIOR tag */
+.id-card-junior {
+  position: relative;
+}
+
+.id-card-junior::after {
+  content: "";
+  position: absolute;
+  right: -19px;
+  top: 0;
+  width: 13px;
+  height: 13px;
+  background: repeating-linear-gradient(45deg, #0b0b0b 0 2.5px, transparent 2.5px 5.5px);
+  opacity: 0.85;
+}
+
+/* small script word crossing the headline, as his has */
+.id-card-script {
+  position: absolute;
+  left: 5px;
+  bottom: -8px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 18px;
+  line-height: 1;
+  color: #1f6f8b;
+  transform: rotate(-7deg);
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* ── card back: navy print panel, department band, hazard block ── */
+.id-card-hazard {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 30px;
+  height: 30px;
+  background: repeating-linear-gradient(45deg, #0b0b0b 0 3px, transparent 3px 7px);
+  opacity: 0.8;
+  border-bottom-right-radius: 6px;
+  z-index: 2;
+}
+
+.id-card-back-panel {
+  position: absolute;
+  left: 0;
+  right: 32px;
+  top: 104px;
+  padding: 7px 10px 9px;
+  background: #16233a;
+  color: #efe9da;
+  z-index: 2;
+}
+
+.id-card-back-panel .id-card-back-scan {
+  position: relative;
+  display: inline-block;
+  background: transparent;
+  padding: 0 0 0 20px;
+  color: #efe9da;
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 6.4px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.id-card-back-panel .id-card-back-scan::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -2px;
+  width: 13px;
+  height: 11px;
+  background: repeating-linear-gradient(45deg, #efe9da 0 2px, transparent 2px 5px);
+  opacity: 0.85;
+}
+
+.id-card-back-panel strong {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.005em;
+}
+
+.id-card-back-panel b {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--display);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  opacity: 0.9;
+}
+
+.id-card-back-panel i {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 5.6px;
+  letter-spacing: 0.03em;
+  opacity: 0.75;
+}
+
+.id-card-back .id-card-qr {
+  position: absolute;
+  left: 10px;
+  top: 178px;
+  width: 116px;
+  height: 116px;
+  padding: 4px;
+  z-index: 2;
+}
+
+.id-card-band--back {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: vertical-rl;
+  background: #16233a;
+  color: #efe9da;
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  z-index: 3;
+}
+
+.id-card-band--back::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 34px;
+  background: repeating-linear-gradient(45deg, #0b0b0b 0 3px, transparent 3px 7px);
+  opacity: 0.9;
+}
+
+.id-card-back .id-card-barcode--back {
+  left: 10px;
+  bottom: 32px;
+  z-index: 2;
+}
+
+/* v3 fixes */
+.id-card-nameprint {
+  left: 80px;
+  bottom: 33px;
+  font-size: 15px;
+}
+
+.id-card-script {
+  color: #16233a;
+  font-size: 17px;
+  bottom: -9px;
+  opacity: 0.9;
+}
+
+/* his card's left edge is black hazard stripes, not a teal accent */
+.id-card-texture {
+  width: 13px;
+  background: repeating-linear-gradient(45deg, #0b0b0b 0 3px, transparent 3px 6.5px);
+  opacity: 0.75;
+}
+
+.id-card-emblem--back {
+  right: 44px;
+}
+
+.id-card-back .id-card-qr {
+  width: 132px;
+  height: 132px;
+  top: 176px;
+}
+
+/* v4: head fully visible with a little air, band reads FULL STACK .NET */
+.id-card-photo {
+  height: 96%;
+}
+
+.id-card-name-band {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+/* ── back: laid out as one printed object, even margins, no straddling ── */
+.id-card-holder.show-back .id-card-back {
+  display: flex;
+  flex-direction: column;
+  padding: 30px 40px 22px 12px;
+}
+
+.id-card-back-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 11px;
+  margin-top: 30px;
+}
+
+.id-card-back-panel {
+  position: static;
+  left: auto;
+  right: auto;
+  top: auto;
+  width: 100%;
+  padding: 8px 10px 10px;
+}
+
+.id-card-back .id-card-qr {
+  position: static;
+  left: auto;
+  top: auto;
+  width: 118px;
+  height: 118px;
+  padding: 4px;
+  flex: none;
+}
+
+.id-card-back .id-card-barcode--back {
+  position: static;
+  left: auto;
+  bottom: auto;
+  margin-top: 2px;
+}
+
+.id-card-back-body .id-card-barcode em {
+  bottom: -9px;
+}
+
+/* back: centre the print block between the crest row and the footer */
+.id-card-holder.show-back .id-card-back {
+  justify-content: center;
+  padding-top: 74px;
+  padding-bottom: 26px;
+}
+
+.id-card-back-body {
+  margin-top: 0;
+}
+
+.id-card-back-body .id-card-barcode em {
+  bottom: -10px;
+  color: #0b0b0b;
+  opacity: 1;
+}
+
+/* front barcode sits clear of the footer */
+.id-card-front .id-card-barcode {
+  bottom: 40px;
+}
+
+.id-card-barcode em {
+  font-size: 5.2px;
+  z-index: 3;
+  color: #0b0b0b;
+}
