@@ -42,3 +42,6 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+demo/demo.js
+demo/card-front.jpg
+demo/card-back.png
