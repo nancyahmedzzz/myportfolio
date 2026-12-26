@@ -16,10 +16,10 @@ import { Injectable, OnDestroy, inject } from '@angular/core';
 const CLICK_DURATION_S = 0.05;
 const CLICK_ATTACK_S = 0.002;
 const CLICK_DECAY_S = 0.022;
-const CLICK_GAIN = 0.42;
+const CLICK_GAIN = 0.6;
 /** The reference ticks ring near 1.8 kHz; this is that body, well under the noise. */
 const CLICK_BODY_HZ = 1800;
-const CLICK_BODY_GAIN = 0.3;
+const CLICK_BODY_GAIN = 0.18;
 const CLICK_BODY_DECAY_S = 0.018;
 
 /** Minimum gap between two ticks, so fast clicking stays one sound per press. */
