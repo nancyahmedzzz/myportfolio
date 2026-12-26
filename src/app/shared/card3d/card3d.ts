@@ -68,6 +68,10 @@ export class Card3D {
   private pressStartedAt = 0;
   private pressTimer = 0;
   private holding = false;
+  private silencePagePress: ((event: Event) => void) | null = null;
+  private audio: AudioContext | null = null;
+  /** Steps left before the rope is considered settled; it hangs still on load. */
+  private settleSteps = 140;
   private readonly tmp = new THREE.Vector3();
   private readonly tmp2 = new THREE.Vector3();
   private readonly raycaster = new THREE.Raycaster();
@@ -159,6 +163,12 @@ export class Card3D {
     this.resizeObserver.observe(host);
     this.resize();
 
+    // The page ticks on every press; the badge answers with its own, heavier
+    // thock, so a press on the card makes one sound and not two.
+    this.silencePagePress = (event: Event): void => {
+      if (event.target === canvas) event.stopPropagation();
+    };
+    window.addEventListener('pointerdown', this.silencePagePress, { capture: true });
     canvas.addEventListener('pointerdown', this.onPointerDown);
     canvas.addEventListener('pointermove', this.onPointerMove);
     canvas.addEventListener('pointerup', this.onPointerUp);
@@ -177,10 +187,42 @@ export class Card3D {
     };
   }
 
+  /** A low, short thock: the badge's own sound, distinct from the page tick. */
+  private thock(): void {
+    try {
+      const Ctor =
+        window.AudioContext ??
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Ctor) return;
+      if (!this.audio) this.audio = new Ctor();
+      const context = this.audio;
+      if (context.state === 'suspended') void context.resume();
+      const now = context.currentTime;
+      const osc = context.createOscillator();
+      const gain = context.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(70, now + 0.16);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.16, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+      osc.connect(gain);
+      gain.connect(context.destination);
+      osc.start(now);
+      osc.stop(now + 0.22);
+    } catch {
+      /* audio is a nicety, never a failure */
+    }
+  }
+
   dispose(): void {
     cancelAnimationFrame(this.frame);
     this.resizeObserver.disconnect();
     const canvas = this.renderer.domElement;
+    if (this.silencePagePress) {
+      window.removeEventListener('pointerdown', this.silencePagePress, { capture: true });
+      this.silencePagePress = null;
+    }
     canvas.removeEventListener('pointerdown', this.onPointerDown);
     canvas.removeEventListener('pointermove', this.onPointerMove);
     canvas.removeEventListener('pointerup', this.onPointerUp);
@@ -281,7 +323,7 @@ export class Card3D {
     this.flipFrom = this.card.rotation.y;
     this.flipTo = target;
     this.flipStartedAt = performance.now();
-    this.options.onFlip?.();
+    this.thock();
   }
 
   /** Turn the badge so its back faces the visitor, and keep it there. */
@@ -290,7 +332,7 @@ export class Card3D {
     const target = (Math.abs(face) % 2 === 0 ? face + 1 : face) * Math.PI;
     this.turnTarget = target;
     this.flipStartedAt = 0;
-    this.options.onFlip?.();
+    this.thock();
   }
 
   /** Turn the badge back to its face after a hold is released. */
@@ -302,12 +344,14 @@ export class Card3D {
 
   private step(dt: number): void {
     const dragging = !!this.pointer?.dragging;
+    if (this.settleSteps > 0 && !dragging) this.settleSteps -= 1;
 
     for (let i = 1; i <= ROPE_SEGMENTS; i += 1) {
       const point = this.ropePoints[i];
       const prev = this.ropePrev[i];
       if (dragging && i === ROPE_SEGMENTS) continue;
-      this.tmp.copy(point).sub(prev).multiplyScalar(ROPE_DAMPING);
+      const damping = this.settleSteps > 0 ? 0.84 : ROPE_DAMPING;
+      this.tmp.copy(point).sub(prev).multiplyScalar(damping);
       prev.copy(point);
       point.add(this.tmp);
       point.y += GRAVITY * dt * dt;
@@ -357,8 +401,9 @@ export class Card3D {
       this.turn += this.turnVel * dt;
       if (Math.abs(this.turnVel) < 0.35) {
         const face = Math.round(this.turn / Math.PI) * Math.PI;
-        this.turn += (face - this.turn) * 0.025;
-        this.turnVel *= 0.9;
+        this.turn += (face - this.turn) * 0.06;
+        this.turnVel *= 0.86;
+        if (Math.abs(face - this.turn) < 0.006) this.turn = face;
       }
     }
     this.card.rotation.y = this.turn;

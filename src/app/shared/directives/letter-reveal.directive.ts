@@ -71,13 +71,17 @@ export class LetterRevealDirective implements AfterViewInit, OnDestroy {
   private reveal(el: HTMLElement, word: string): void {
     const restingLefts = this.measureText(el);
 
+    // Direction is per word, not per letter: one word arrives from the left,
+    // the other from the right.
+    const from = el.getAttribute('appLetterReveal');
+    el.style.setProperty('--dir', from === 'right' ? '1' : '-1');
+
     el.textContent = '';
     Array.from(word).forEach((character, index) => {
       const letter = this.document.createElement('span');
       letter.className = 'hero-letter';
       letter.textContent = character;
       letter.style.setProperty('--i', `${index}`);
-      letter.style.setProperty('--dir', index % 2 === 0 ? '-1' : '1');
       el.appendChild(letter);
       this.letters.push(letter);
     });

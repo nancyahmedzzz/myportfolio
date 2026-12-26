@@ -412,10 +412,11 @@ button,
 .hero-photo,
 .hero-portrait-wrap {
   position: absolute;
-  left: 50%;
+  left: 0;
+  right: 0;
   top: calc(clamp(80px, 9.5vh, 92px) + 20px);
   bottom: auto;
-  transform: translate3d(-50%, 100vh, 0);
+  transform: translate3d(0, 100vh, 0);
   opacity: 0;
   z-index: 2;
   display: flex;
@@ -430,14 +431,14 @@ button,
 @keyframes risePortrait {
   0% {
     opacity: 0;
-    transform: translate3d(-50%, 100vh, 0);
+    transform: translate3d(0, 100vh, 0);
   }
   50% {
     opacity: 0.9;
   }
   100% {
     opacity: 1;
-    transform: translate3d(-50%, 0, 0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -3182,6 +3183,7 @@ app-scroll-top {
   --hero-name-grad: linear-gradient(135deg, #ffffff 0%, #cbd5e1 30%, #00f0ff 50%, #60a5fa 75%, #ffffff 100%);
   --dx: 0;
   --box-w: 1200;
+  --dir: -1;
 }
 [data-theme="light"] .hero-name-text {
   --hero-name-grad: linear-gradient(135deg, #0b1a33 0%, #1e3a8a 35%, #0284c7 65%, #0891b2 85%, #0b1a33 100%);
@@ -3190,6 +3192,10 @@ app-scroll-top {
   animation: none;
   opacity: 1;
   transform: none;
+  /* Once the word is letter spans, this element's own background-clip:text
+     clips to the spans' boxes instead of the glyphs and paints pale blocks
+     behind the letters. The letters carry the gradient themselves. */
+  background-image: none !important;
 }
 .hero-name-text.is-split .hero-letter {
   display: inline-block;

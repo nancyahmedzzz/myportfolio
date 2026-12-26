@@ -1,5 +1,4 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, ViewChild, inject } from '@angular/core';
-import { ClickSoundService } from '../../core/services/click-sound.service';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import { Card3D } from './card3d';
 
 /** Mounts the Three.js lanyard badge and owns its lifetime. */
@@ -25,14 +24,12 @@ import { Card3D } from './card3d';
 export class Card3DComponent implements AfterViewInit, OnDestroy {
   @ViewChild('host', { static: true }) private host!: ElementRef<HTMLDivElement>;
 
-  private readonly sound = inject(ClickSoundService);
   private card?: Card3D;
 
   ngAfterViewInit(): void {
     this.card = new Card3D(this.host.nativeElement, {
       frontTexture: './data/card-front.jpg',
       backTexture: './data/card-back.png',
-      onFlip: () => this.sound.play(),
     });
   }
 
