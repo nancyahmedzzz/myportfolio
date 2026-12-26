@@ -2,25 +2,45 @@ import { DOCUMENT } from '@angular/common';
 import { Injectable, OnDestroy, inject } from '@angular/core';
 
 /**
- * Short synthesised "tick" played when the visitor clicks something interactive.
+ * Short synthesised "tick" played on every click anywhere on the page.
  *
- * The sound is generated with the Web Audio API at the moment of the click: a
- * 30 ms noise burst shaped by a high-pass filter. Nothing is downloaded and
- * nothing plays until a real click happens, so a page load can never be blocked
- * by the browser's autoplay policy.
+ * The sound is generated with the Web Audio API at the moment of the press: a
+ * 45 ms noise burst shaped by a high-pass filter, the same voice the card flip
+ * has always used, only louder. Nothing is downloaded, and the audio context is
+ * only created inside a real user gesture, so a page load can never be blocked
+ * by the browser's autoplay policy and nothing plays before the first press.
  */
-const CLICK_DURATION_S = 0.03;
+const CLICK_DURATION_S = 0.045;
 const CLICK_ATTACK_S = 0.0002;
-const CLICK_GAIN = 0.11;
+const CLICK_DECAY_S = 0.018;
+const CLICK_GAIN = 0.3;
+
+/** Minimum gap between two ticks, so fast clicking stays one sound per press. */
+const MIN_GAP_MS = 60;
 
 @Injectable({ providedIn: 'root' })
 export class ClickSoundService implements OnDestroy {
   private readonly document = inject(DOCUMENT);
   private context: AudioContext | null = null;
-  private clickListenerAttached = false;
+  private listenersAttached = false;
+  private lastPlayedAt = Number.NEGATIVE_INFINITY;
+  /** One tick per gesture: a new press starts a new gesture, and anything that
+   *  fires later inside the same press (the card flip on pointerup) is quiet. */
+  private gesture = 0;
+  private soundedGesture = -1;
 
   /** Play the click tick. Silently does nothing where Web Audio is unavailable. */
   play(): void {
+    if (this.soundedGesture === this.gesture) {
+      return;
+    }
+    const nowMs = performance.now();
+    if (nowMs - this.lastPlayedAt < MIN_GAP_MS) {
+      return;
+    }
+    this.lastPlayedAt = nowMs;
+    this.soundedGesture = this.gesture;
+
     const context = this.ensureContext();
     if (!context) {
       return;
@@ -50,7 +70,7 @@ export class ClickSoundService implements OnDestroy {
 
     const gain = context.createGain();
     gain.gain.setValueAtTime(CLICK_GAIN, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.011);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + CLICK_DECAY_S);
 
     source.connect(highPass);
     highPass.connect(lowPass);
@@ -62,35 +82,51 @@ export class ClickSoundService implements OnDestroy {
   }
 
   /**
-   * Play the tick for clicks on interactive elements, wherever they are on the
-   * page. Called once by the root component.
+   * Play the tick for a press anywhere on the page, empty background included.
+   * Called once by the root component. Keyboard activation of a control still
+   * ticks, so the page is not silent for a keyboard visitor.
    */
   listenForClicks(): void {
-    if (this.clickListenerAttached) {
+    if (this.listenersAttached) {
       return;
     }
-    this.clickListenerAttached = true;
-    this.document.addEventListener('click', this.onDocumentClick, { capture: true });
+    this.listenersAttached = true;
+    this.document.addEventListener('pointerdown', this.onPointerDown, { capture: true, passive: true });
+    this.document.addEventListener('keydown', this.onKeyDown, { capture: true });
   }
 
   ngOnDestroy(): void {
-    this.document.removeEventListener('click', this.onDocumentClick, { capture: true });
+    this.document.removeEventListener('pointerdown', this.onPointerDown, { capture: true });
+    this.document.removeEventListener('keydown', this.onKeyDown, { capture: true });
     void this.context?.close();
     this.context = null;
   }
 
-  private readonly onDocumentClick = (event: MouseEvent): void => {
+  /** Primary button only: right-click and middle-click stay silent. */
+  private readonly onPointerDown = (event: PointerEvent): void => {
+    if (!event.isTrusted || event.button !== 0) {
+      return;
+    }
+    this.startGesture();
+  };
+
+  private readonly onKeyDown = (event: KeyboardEvent): void => {
     if (!event.isTrusted) {
       return;
     }
-    const target = event.target;
-    if (!(target instanceof Element)) {
+    if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Spacebar') {
       return;
     }
-    if (target.closest(INTERACTIVE_SELECTOR)) {
-      this.play();
+    const target = event.target;
+    if (target instanceof Element && target.closest(INTERACTIVE_SELECTOR)) {
+      this.startGesture();
     }
   };
+
+  private startGesture(): void {
+    this.gesture += 1;
+    this.play();
+  }
 
   private ensureContext(): AudioContext | null {
     const AudioContextCtor =
