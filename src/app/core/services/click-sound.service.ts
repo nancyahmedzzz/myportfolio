@@ -4,16 +4,23 @@ import { Injectable, OnDestroy, inject } from '@angular/core';
 /**
  * Short synthesised "tick" played on every click anywhere on the page.
  *
- * The sound is generated with the Web Audio API at the moment of the press: a
- * 45 ms noise burst shaped by a high-pass filter, the same voice the card flip
- * has always used, only louder. Nothing is downloaded, and the audio context is
- * only created inside a real user gesture, so a page load can never be blocked
- * by the browser's autoplay policy and nothing plays before the first press.
+ * The shape is taken from the reference recording she pointed at rather than
+ * picked by ear: its ticks open over about 2 ms, are gone within 25 ms, carry
+ * their energy between roughly 2.5 and 9 kHz, and ring lightly near 1.8 kHz.
+ * So the noise burst here is band-limited to that window and a quiet 1.8 kHz
+ * sine gives it the same little body. Nothing is downloaded, and the audio
+ * context is only created inside a real user gesture, so a page load can never
+ * be blocked by the browser's autoplay policy and nothing plays before the
+ * first press.
  */
-const CLICK_DURATION_S = 0.045;
-const CLICK_ATTACK_S = 0.0002;
-const CLICK_DECAY_S = 0.018;
-const CLICK_GAIN = 0.3;
+const CLICK_DURATION_S = 0.05;
+const CLICK_ATTACK_S = 0.002;
+const CLICK_DECAY_S = 0.022;
+const CLICK_GAIN = 0.42;
+/** The reference ticks ring near 1.8 kHz; this is that body, well under the noise. */
+const CLICK_BODY_HZ = 1800;
+const CLICK_BODY_GAIN = 0.3;
+const CLICK_BODY_DECAY_S = 0.018;
 
 /** Minimum gap between two ticks, so fast clicking stays one sound per press. */
 const MIN_GAP_MS = 60;
@@ -62,11 +69,11 @@ export class ClickSoundService implements OnDestroy {
 
     const highPass = context.createBiquadFilter();
     highPass.type = 'highpass';
-    highPass.frequency.setValueAtTime(1900, now);
+    highPass.frequency.setValueAtTime(2200, now);
 
     const lowPass = context.createBiquadFilter();
     lowPass.type = 'lowpass';
-    lowPass.frequency.setValueAtTime(15000, now);
+    lowPass.frequency.setValueAtTime(6500, now);
 
     const gain = context.createGain();
     gain.gain.setValueAtTime(CLICK_GAIN, now);
@@ -79,6 +86,20 @@ export class ClickSoundService implements OnDestroy {
 
     source.start(now);
     source.stop(now + CLICK_DURATION_S);
+
+    // The body: a short, quiet sine at the pitch the reference ticks ring at.
+    const body = context.createOscillator();
+    body.type = 'sine';
+    body.frequency.setValueAtTime(CLICK_BODY_HZ, now);
+
+    const bodyGain = context.createGain();
+    bodyGain.gain.setValueAtTime(CLICK_BODY_GAIN, now);
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + CLICK_BODY_DECAY_S);
+
+    body.connect(bodyGain);
+    bodyGain.connect(context.destination);
+    body.start(now);
+    body.stop(now + CLICK_BODY_DECAY_S);
   }
 
   /**
