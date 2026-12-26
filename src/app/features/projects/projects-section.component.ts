@@ -13,15 +13,24 @@ import { PROFILE } from '../../core/data/profile';
 import { LanguageService } from '../../core/services/language.service';
 import { ProjectModalService } from '../../core/services/project-modal.service';
 import { Project } from '../../core/models/portfolio.models';
-import { TranslateAriaDirective, TranslateHtmlDirective } from '../../shared/directives/translate.directive';
+import {
+  TranslateAriaDirective,
+  TranslateDirective,
+  TranslateHtmlDirective,
+} from '../../shared/directives/translate.directive';
 
 const SWIPE_THRESHOLD_PX = 45;
-const DRAG_THRESHOLD_PX = 60;
+const WHEEL_THRESHOLD_PX = 24;
+const WHEEL_COOLDOWN_MS = 520;
 
-/** 3D coverflow carousel over the project list. */
+/**
+ * Selected-work slider: one project large, the next one peeking in from the
+ * right edge, driven by the arrow buttons, the dash row, a horizontal trackpad
+ * swipe, a touch swipe or the keyboard arrows.
+ */
 @Component({
   selector: 'app-projects-section',
-  imports: [TranslateAriaDirective, TranslateHtmlDirective],
+  imports: [TranslateDirective, TranslateHtmlDirective, TranslateAriaDirective],
   templateUrl: './projects-section.component.html',
   preserveWhitespaces: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,62 +38,45 @@ const DRAG_THRESHOLD_PX = 60;
 export class ProjectsSectionComponent implements AfterViewInit, OnDestroy {
   private readonly language = inject(LanguageService);
   private readonly projectModal = inject(ProjectModalService);
-  private readonly showcase = viewChild<ElementRef<HTMLElement>>('showcase');
+  private readonly viewport = viewChild<ElementRef<HTMLElement>>('viewport');
 
   protected readonly projects = PROFILE.projects;
   protected readonly total = this.projects.length;
   protected readonly totalLabel = String(this.total).padStart(2, '0');
   protected readonly index = signal(0);
-  protected readonly currentLabel = computed(() => String(this.index() + 1).padStart(2, '0'));
-  protected readonly detailsLabel = computed(
-    () => this.language.translate('proj_card_details') ?? 'Details',
-  );
+  protected readonly currentLabel = computed(() => this.label(this.index()));
 
   private touchStartX = 0;
-  private dragStartX = 0;
-  private isDragging = false;
+  private wheelLockUntil = 0;
 
   ngAfterViewInit(): void {
     window.addEventListener('keydown', this.onKeydown);
-    const showcase = this.showcase()?.nativeElement;
-    showcase?.addEventListener('touchstart', this.onTouchStart, { passive: true });
-    showcase?.addEventListener('touchend', this.onTouchEnd, { passive: true });
-    showcase?.addEventListener('mousedown', this.onMouseDown);
-    window.addEventListener('mouseup', this.onMouseUp);
+    const viewport = this.viewport()?.nativeElement;
+    viewport?.addEventListener('touchstart', this.onTouchStart, { passive: true });
+    viewport?.addEventListener('touchend', this.onTouchEnd, { passive: true });
+    viewport?.addEventListener('wheel', this.onWheel, { passive: true });
   }
 
   ngOnDestroy(): void {
     window.removeEventListener('keydown', this.onKeydown);
-    window.removeEventListener('mouseup', this.onMouseUp);
-    const showcase = this.showcase()?.nativeElement;
-    showcase?.removeEventListener('touchstart', this.onTouchStart);
-    showcase?.removeEventListener('touchend', this.onTouchEnd);
-    showcase?.removeEventListener('mousedown', this.onMouseDown);
+    const viewport = this.viewport()?.nativeElement;
+    viewport?.removeEventListener('touchstart', this.onTouchStart);
+    viewport?.removeEventListener('touchend', this.onTouchEnd);
+    viewport?.removeEventListener('wheel', this.onWheel);
   }
 
-  protected cardClass(position: number): string {
-    const difference = this.circularDistance(position);
-    const state =
-      difference === 0
-        ? 'is-active'
-        : difference === -1
-          ? 'is-prev'
-          : difference === 1
-            ? 'is-next'
-            : difference === -2
-              ? 'is-far-prev'
-              : difference === 2
-                ? 'is-far-next'
-                : 'is-hidden';
-    return `proj-card ${state}`;
+  /** Two-digit label for a slide position. */
+  protected label(position: number): string {
+    return String(position + 1).padStart(2, '0');
   }
 
-  protected onCardClick(position: number): void {
-    if (position !== this.index()) {
-      this.goTo(position);
-      return;
-    }
-    this.openDetails(this.projects[position]);
+  /** One slide width per step; percentages resolve against the track width. */
+  protected trackTransform(): string {
+    return `translate3d(calc(${-this.index()} * (var(--work-slide) + var(--work-gap))), 0, 0)`;
+  }
+
+  protected descOf(project: Project): string {
+    return project.i18n?.[this.language.lang()]?.desc ?? project.desc;
   }
 
   protected goTo(position: number): void {
@@ -99,21 +91,26 @@ export class ProjectsSectionComponent implements AfterViewInit, OnDestroy {
     this.goTo(this.index() - 1);
   }
 
+  /** Clicking a peeking slide brings it in; clicking the active one opens its details. */
+  protected onSlideClick(position: number): void {
+    if (position !== this.index()) {
+      this.goTo(position);
+    }
+  }
+
+  protected onFrameClick(event: Event, position: number): void {
+    event.stopPropagation();
+    if (position !== this.index()) {
+      this.goTo(position);
+      return;
+    }
+    this.openDetails(this.projects[position]);
+  }
+
   private openDetails(project: Project | undefined): void {
     if (project) {
       this.projectModal.open(project);
     }
-  }
-
-  private circularDistance(position: number): number {
-    let difference = position - this.index();
-    if (difference > this.total / 2) {
-      difference -= this.total;
-    }
-    if (difference < -this.total / 2) {
-      difference += this.total;
-    }
-    return difference;
   }
 
   private readonly onKeydown = (event: KeyboardEvent): void => {
@@ -132,11 +129,11 @@ export class ProjectsSectionComponent implements AfterViewInit, OnDestroy {
   };
 
   private readonly onTouchStart = (event: TouchEvent): void => {
-    this.touchStartX = event.changedTouches[0]?.screenX ?? 0;
+    this.touchStartX = event.changedTouches[0]?.clientX ?? 0;
   };
 
   private readonly onTouchEnd = (event: TouchEvent): void => {
-    const difference = (event.changedTouches[0]?.screenX ?? 0) - this.touchStartX;
+    const difference = (event.changedTouches[0]?.clientX ?? 0) - this.touchStartX;
     if (Math.abs(difference) > SWIPE_THRESHOLD_PX) {
       if (difference < 0) {
         this.next();
@@ -146,27 +143,22 @@ export class ProjectsSectionComponent implements AfterViewInit, OnDestroy {
     }
   };
 
-  private readonly onMouseDown = (event: MouseEvent): void => {
-    const target = event.target as HTMLElement | null;
-    if (target?.closest('button') || target?.closest('a')) {
+  /** Trackpad swipe: horizontal deltas, one project per gesture. */
+  private readonly onWheel = (event: WheelEvent): void => {
+    const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+    const delta = horizontal ? event.deltaX : event.shiftKey ? event.deltaY : 0;
+    if (Math.abs(delta) < WHEEL_THRESHOLD_PX) {
       return;
     }
-    this.isDragging = true;
-    this.dragStartX = event.clientX;
-  };
-
-  private readonly onMouseUp = (event: MouseEvent): void => {
-    if (!this.isDragging) {
+    const now = Date.now();
+    if (now < this.wheelLockUntil) {
       return;
     }
-    this.isDragging = false;
-    const difference = event.clientX - this.dragStartX;
-    if (Math.abs(difference) > DRAG_THRESHOLD_PX) {
-      if (difference < 0) {
-        this.next();
-      } else {
-        this.prev();
-      }
+    this.wheelLockUntil = now + WHEEL_COOLDOWN_MS;
+    if (delta > 0) {
+      this.next();
+    } else {
+      this.prev();
     }
   };
 }
