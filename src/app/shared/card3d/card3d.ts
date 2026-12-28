@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 /** Physical size of the badge in scene units. */
 const CARD_W = 2.4;
-const CARD_H = 3.61;
+const CARD_H = 3.43;
 const CARD_T = 0.06;
 const ROPE_SEGMENTS = 9;
 const ROPE_LENGTH = 1.45;
