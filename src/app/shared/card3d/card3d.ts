@@ -5,16 +5,16 @@ const CARD_W = 2.4;
 const CARD_H = 3.5;
 const CARD_T = 0.06;
 const ROPE_SEGMENTS = 9;
-const ROPE_LENGTH = 1.58;
+const ROPE_LENGTH = 1.45;
 const GRAVITY = -9.6;
 const ROPE_DAMPING = 0.996;
 const CONSTRAINT_PASSES = 10;
-const FLIP_MS = 620;
-const CLICK_SLOP_PX = 6;
-/** How long a press has to last before it counts as a hold rather than a click. */
-const HOLD_MS = 220;
 /** How strongly sideways travel of the badge spins it about its own axis. */
 const TURN_COUPLE = 0.55;
+/** Sideways reach of the idle sway at the pin, in scene units. */
+const SWAY_AMPLITUDE = 0.15;
+/** Seconds for the idle sway to die away; the badge settles on its own. */
+const SWAY_TAU = 1.35;
 
 export interface Card3DOptions {
   frontTexture: string;
@@ -22,21 +22,14 @@ export interface Card3DOptions {
   onFlip?: () => void;
 }
 
-interface PointerState {
-  id: number;
-  startX: number;
-  startY: number;
-  dragging: boolean;
-  grabOffset: any;
-}
-
 /**
  * Three.js lanyard badge.
  *
  * The strap is a rope of point masses (Verlet) pinned at the bracket; the card
  * hangs from its end and takes its tilt from the rope, so it trails and
- * overshoots like a real object. Dragging moves the rope end directly and
- * letting go hands the momentum back. A click, not a drag, turns the card over.
+ * overshoots like a real object. The badge sways gently on its own and settles.
+ * There is no dragging: a click turns the card over, and a second click turns
+ * it back.
  */
 export class Card3D {
   private readonly renderer: any;
@@ -52,26 +45,20 @@ export class Card3D {
   private readonly options: Card3DOptions;
   private readonly disposables: { dispose: () => void }[] = [];
   private readonly resizeObserver: ResizeObserver;
-  private pointer: PointerState | null = null;
   private frame = 0;
   private readonly anchor = new THREE.Vector3(0, 2.35, 0);
-  private flipFrom = 0;
-  private flipTo = 0;
-  private flipStartedAt = 0;
+  private readonly anchorRest = new THREE.Vector3(0, 2.35, 0);
+  /** Live sideways reach of the idle sway; decays to nothing. */
+  private swayAmplitude = SWAY_AMPLITUDE;
+  private swayTime = 0;
   /** Yaw of the badge about its own vertical axis, in radians. */
   private turn = 0;
   private turnVel = 0;
   private turnTarget: number | null = null;
   private lastEndX = 0;
-  private lastPointerX = 0;
-  private lastPointerY = 0;
-  private pressStartedAt = 0;
-  private pressTimer = 0;
-  private holding = false;
   /** Steps left before the rope is considered settled; it hangs still on load. */
   private settleSteps = 140;
   private readonly tmp = new THREE.Vector3();
-  private readonly tmp2 = new THREE.Vector3();
   private readonly raycaster = new THREE.Raycaster();
 
   constructor(host: HTMLElement, options: Card3DOptions) {
@@ -88,12 +75,12 @@ export class Card3D {
     canvas.style.width = '100%';
     canvas.style.height = '100%';
     canvas.style.touchAction = 'none';
-    canvas.style.cursor = 'grab';
+    canvas.style.cursor = 'pointer';
     host.appendChild(canvas);
 
     this.camera = new THREE.PerspectiveCamera(26.5, 1, 0.1, 100);
-    this.camera.position.set(0, 0, 11);
-    this.camera.lookAt(0, -0.2, 0);
+    this.camera.position.set(0, 0, 10.2);
+    this.camera.lookAt(0, -0.3, 0);
 
     const ambient = new THREE.AmbientLight(0xffffff, 0.9);
     const key = new THREE.DirectionalLight(0xffffff, 2.1);
@@ -173,10 +160,7 @@ export class Card3D {
     this.resizeObserver.observe(host);
     this.resize();
 
-    canvas.addEventListener('pointerdown', this.onPointerDown);
-    canvas.addEventListener('pointermove', this.onPointerMove);
-    canvas.addEventListener('pointerup', this.onPointerUp);
-    canvas.addEventListener('pointercancel', this.onPointerUp);
+    canvas.addEventListener('click', this.onClick);
 
     this.loop();
   }
@@ -195,10 +179,7 @@ export class Card3D {
     cancelAnimationFrame(this.frame);
     this.resizeObserver.disconnect();
     const canvas = this.renderer.domElement;
-    canvas.removeEventListener('pointerdown', this.onPointerDown);
-    canvas.removeEventListener('pointermove', this.onPointerMove);
-    canvas.removeEventListener('pointerup', this.onPointerUp);
-    canvas.removeEventListener('pointercancel', this.onPointerUp);
+    canvas.removeEventListener('click', this.onClick);
     for (const item of this.disposables) item.dispose();
     this.renderer.dispose();
     canvas.remove();
@@ -212,60 +193,13 @@ export class Card3D {
     this.camera.updateProjectionMatrix();
   }
 
-  private readonly onPointerDown = (event: PointerEvent): void => {
-    const hit = this.pick(event);
-    if (!hit) return;
-    this.renderer.domElement.setPointerCapture(event.pointerId);
-    this.renderer.domElement.style.cursor = 'grabbing';
-    this.pointer = {
-      id: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      dragging: true,
-      grabOffset: hit.point.clone().sub(this.card.position),
-    };
-    this.pressStartedAt = performance.now();
-    this.lastPointerX = event.clientX;
-    this.lastPointerY = event.clientY;
-    this.holding = false;
-    window.clearTimeout(this.pressTimer);
-    this.pressTimer = window.setTimeout(() => {
-      if (!this.pointer?.dragging) return;
-      const state = this.pointer;
-      if (Math.hypot(this.lastPointerX - state.startX, this.lastPointerY - state.startY) >= CLICK_SLOP_PX) return;
-      this.holding = true;
-      this.showBack();
-    }, HOLD_MS);
+  /** A click on the badge turns it over; the next click turns it back. */
+  private readonly onClick = (event: MouseEvent): void => {
+    if (!this.pick(event)) return;
+    this.flip();
   };
 
-  private readonly onPointerMove = (event: PointerEvent): void => {
-    const state = this.pointer;
-    if (!state || state.id !== event.pointerId) return;
-    this.lastPointerX = event.clientX;
-    this.lastPointerY = event.clientY;
-    const target = this.worldPointAtCardDepth(event.clientX, event.clientY);
-    const end = this.ropePoints[ROPE_SEGMENTS];
-    const prev = this.ropePrev[ROPE_SEGMENTS];
-    prev.copy(end);
-    end.copy(target).sub(state.grabOffset).add(this.tmp2.set(0, CARD_H / 2, 0));
-  };
-
-  private readonly onPointerUp = (event: PointerEvent): void => {
-    const state = this.pointer;
-    if (!state || state.id !== event.pointerId) return;
-    const moved = Math.hypot(event.clientX - state.startX, event.clientY - state.startY);
-    window.clearTimeout(this.pressTimer);
-    this.pointer = null;
-    this.renderer.domElement.style.cursor = 'grab';
-    if (this.holding) {
-      this.holding = false;
-      this.showFace();
-      return;
-    }
-    if (moved < CLICK_SLOP_PX) this.flip();
-  };
-
-  private pick(event: PointerEvent): any {
+  private pick(event: { clientX: number; clientY: number }): any {
     const ndc = this.ndc(event.clientX, event.clientY);
     this.raycaster.setFromCamera(ndc, this.camera);
     const hits = this.raycaster.intersectObject(this.card, true);
@@ -280,48 +214,32 @@ export class Card3D {
     );
   }
 
-  private worldPointAtCardDepth(clientX: number, clientY: number): any {
-    const point = new THREE.Vector3(this.ndc(clientX, clientY).x, this.ndc(clientX, clientY).y, 0.5);
-    point.unproject(this.camera);
-    const dir = point.sub(this.camera.position).normalize();
-    const distance = (this.card.position.z - this.camera.position.z) / dir.z;
-    return this.camera.position.clone().addScaledVector(dir, distance);
-  }
-
   private flip(): void {
     const face = Math.round(this.turn / Math.PI);
     const target = (Math.abs(face) % 2 === 0 ? face + 1 : face) * Math.PI;
     this.turnTarget = target;
-    this.flipFrom = this.card.rotation.y;
-    this.flipTo = target;
-    this.flipStartedAt = performance.now();
+    // The turn nudges the badge, so it breathes a little as it comes round.
+    this.swayAmplitude = Math.max(this.swayAmplitude, SWAY_AMPLITUDE * 0.4);
     this.options.onFlip?.();
-  }
-
-  /** Turn the badge so its back faces the visitor, and keep it there. */
-  private showBack(): void {
-    const face = Math.round(this.turn / Math.PI);
-    const target = (Math.abs(face) % 2 === 0 ? face + 1 : face) * Math.PI;
-    this.turnTarget = target;
-    this.flipStartedAt = 0;
-    this.options.onFlip?.();
-  }
-
-  /** Turn the badge back to its face after a hold is released. */
-  private showFace(): void {
-    const face = Math.round(this.turn / Math.PI);
-    const target = (Math.abs(face) % 2 === 0 ? face : face - 1) * Math.PI;
-    this.turnTarget = target;
   }
 
   private step(dt: number): void {
-    const dragging = !!this.pointer?.dragging;
-    if (this.settleSteps > 0 && !dragging) this.settleSteps -= 1;
+    if (this.settleSteps > 0) this.settleSteps -= 1;
+
+    // A breath of motion at the pin so the badge hangs alive rather than
+    // frozen, dying away so it comes to rest on its own.
+    this.swayTime += dt;
+    this.swayAmplitude *= Math.exp(-dt / SWAY_TAU);
+    if (this.swayAmplitude < 1e-4) this.swayAmplitude = 0;
+    this.anchor.set(
+      this.anchorRest.x + Math.sin(this.swayTime * 1.3) * this.swayAmplitude,
+      this.anchorRest.y,
+      this.anchorRest.z
+    );
 
     for (let i = 1; i <= ROPE_SEGMENTS; i += 1) {
       const point = this.ropePoints[i];
       const prev = this.ropePrev[i];
-      if (dragging && i === ROPE_SEGMENTS) continue;
       const damping = this.settleSteps > 0 ? 0.84 : ROPE_DAMPING;
       this.tmp.copy(point).sub(prev).multiplyScalar(damping);
       prev.copy(point);
@@ -380,10 +298,6 @@ export class Card3D {
     }
     this.card.rotation.y = this.turn;
 
-    if (this.flipStartedAt) {
-      const progress = Math.min(1, (performance.now() - this.flipStartedAt) / FLIP_MS);
-      if (progress >= 1) this.flipStartedAt = 0;
-    }
     this.card.rotation.z += (tilt - this.card.rotation.z) * 0.45;
 
     this.updateStrap();
