@@ -14,7 +14,7 @@
           </h2>
           <div class="about-quote">
             <div class="about-quote-mark">"</div>
-            <blockquote [appTranslate]="'about_quote'">A passionate Full Stack .NET Developer from Egypt, specializing in building clean, scalable APIs
+            <blockquote [appTranslate]="'about_quote'">A passionate .NET Backend Developer from Egypt, specializing in building clean, scalable APIs
               and high-performance database solutions. I thrive on turning complex problems into elegant, maintainable
               code.</blockquote>
           </div>
@@ -61,10 +61,128 @@
             style="position: absolute; top: 40%; left: 50%; transform: translate(-50%,-50%); width: 500px; height: 500px; background: radial-gradient(circle, rgba(20,184,166,0.13) 0%, rgba(14,165,233,0.08) 45%, transparent 70%); filter: blur(60px); z-index: 0; pointer-events: none; border-radius: 50%;">
           </div>
 
-          <!-- Three.js lanyard: rope physics, drag, click to flip -->
-          <app-card3d class="card3d-slot"
-            style="position: absolute; top: -70px; left: 50%; transform: translateX(-50%); width: 340px; height: 620px; z-index: 10;">
-          </app-card3d>
+          <!-- Lanyard anchored to header area — fixed anchor position, no sideways jump -->
+          <div id="lanyardWrapper" appLanyard
+            style="position: absolute; top: -70px; left: 50%; transform: translateX(-50%); z-index: 10; user-select: none; opacity: 0; pointer-events: auto;">
+
+            <!-- Realistic Metallic Pin / Bracket holding strap at top anchor -->
+            <div class="lanyard-anchor-bracket"
+              style="position: absolute; top: -8px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; flex-direction: column; align-items: center; pointer-events: none;">
+              <!-- Metallic Pin Head / Bracket -->
+              <div
+                style="width: 32px; height: 12px; background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 35%, #64748b 80%, #334155 100%); border-radius: 4px; border: 1px solid #94a3b8; box-shadow: 0 4px 10px rgba(0,0,0,0.65), inset 0 1px 1px rgba(255,255,255,0.8); display: flex; align-items: center; justify-content: center; position: relative;">
+                <!-- Center silver rivet/screw -->
+                <div
+                  style="width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffffff 0%, #94a3b8 60%, #334155 100%); box-shadow: 0 1px 2px rgba(0,0,0,0.6), inset 0 1px 1px #fff;">
+                </div>
+                <!-- Left & right micro rivets -->
+                <div
+                  style="position: absolute; left: 3px; width: 2.5px; height: 2.5px; border-radius: 50%; background: #475569;">
+                </div>
+                <div
+                  style="position: absolute; right: 3px; width: 2.5px; height: 2.5px; border-radius: 50%; background: #475569;">
+                </div>
+              </div>
+              <!-- Metallic clamp crimp slot -->
+              <div
+                style="width: 25px; height: 4px; background: linear-gradient(180deg, #475569 0%, #1e293b 100%); border-radius: 0 0 2px 2px; border: 1px solid #334155; border-top: none; box-shadow: 0 2px 4px rgba(0,0,0,0.5);">
+              </div>
+            </div>
+
+            <!-- ═══ FULL PENDULUM — rotates from top anchor ═══ -->
+            <div id="idBadge"
+              style="display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0px; will-change: transform; cursor: grab;">
+
+              <!-- Woven Strap with cyan stitched edges and low-contrast repeating text -->
+              <div class="lanyard-strap"></div>
+
+              <!-- Realistic Metallic Hardware Set (Inline SVG) -->
+              <div class="lanyard-hardware">
+                <svg width="56" height="74" viewBox="0 0 56 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="hwSteel" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#f5f7fa" />
+                      <stop offset="50%" stop-color="#aab3c0" />
+                      <stop offset="100%" stop-color="#e4e9f0" />
+                    </linearGradient>
+                    <linearGradient id="hwBrushed" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#64748b" />
+                      <stop offset="20%" stop-color="#cbd5e1" />
+                      <stop offset="50%" stop-color="#f8fafc" />
+                      <stop offset="80%" stop-color="#94a3b8" />
+                      <stop offset="100%" stop-color="#475569" />
+                    </linearGradient>
+                    <radialGradient id="hwRivet" cx="35%" cy="35%" r="65%">
+                      <stop offset="0%" stop-color="#ffffff" />
+                      <stop offset="55%" stop-color="#94a3b8" />
+                      <stop offset="100%" stop-color="#334155" />
+                    </radialGradient>
+                    <filter id="hwDrop" x="-30%" y="-20%" width="160%" height="150%">
+                      <feDropShadow dx="0" dy="2" stdDeviation="1.8" flood-color="#000000" flood-opacity="0.5" />
+                    </filter>
+                  </defs>
+
+                  <!-- 1. Metal Crimp / Ferrule where strap ends -->
+                  <g filter="url(#hwDrop)">
+                    <rect x="15" y="0" width="26" height="7" rx="1.5" fill="url(#hwBrushed)" stroke="#475569"
+                      stroke-width="0.8" />
+                    <line x1="16" y1="0.8" x2="40" y2="0.8" stroke="#ffffff" stroke-width="0.8" stroke-linecap="round"
+                      opacity="0.85" />
+                    <line x1="16" y1="6.3" x2="40" y2="6.3" stroke="#1e293b" stroke-width="0.6" opacity="0.5" />
+                    <circle cx="20" cy="3.5" r="0.9" fill="#334155" opacity="0.7" />
+                    <circle cx="36" cy="3.5" r="0.9" fill="#334155" opacity="0.7" />
+                  </g>
+
+                  <!-- 2. Loop connecting crimp to swivel -->
+                  <path d="M 25 7 C 25 13, 31 13, 31 7" fill="none" stroke="url(#hwSteel)" stroke-width="2.2"
+                    stroke-linecap="round" />
+
+                  <!-- 3. Swivel Connector -->
+                  <g filter="url(#hwDrop)">
+                    <rect x="22" y="13" width="12" height="15" rx="3" fill="url(#hwSteel)" stroke="#64748b"
+                      stroke-width="1" />
+                    <line x1="22.5" y1="20.5" x2="33.5" y2="20.5" stroke="#475569" stroke-width="0.9" />
+                    <rect x="23.5" y="14" width="9" height="5.5" rx="1.5" fill="#ffffff" opacity="0.4" />
+                    <circle cx="28" cy="30.5" r="4.2" fill="none" stroke="url(#hwSteel)" stroke-width="1.8" />
+                    <circle cx="28" cy="30.5" r="2.3" fill="#090e1a" />
+                  </g>
+
+                  <!-- 4. Lobster-claw Clip with visible spring-gate and tiny rivet -->
+                  <g filter="url(#hwDrop)">
+                    <!-- Main curved body of claw passing through slot -->
+                    <path
+                      d="M 26 33 C 31 33 34 36 34 42 C 34 48 35 55 34 61 C 33 66 30 68 28 68 C 25.5 68 23 65 23 60 C 23 58 25 58 25 60 C 25 63 26.8 65.2 28 65.2 C 29.5 65.2 31.2 63 31.5 59 C 32 54 31.5 48 31.5 42 C 31.5 38 29.5 35.5 26.5 35.5 Z"
+                      fill="url(#hwSteel)" stroke="#64748b" stroke-width="0.8" />
+                    <!-- Spring-gate thumb lever / trigger -->
+                    <path
+                      d="M 32 39.5 L 35.2 38.8 C 36 38.4 36.8 39 36.8 40 L 36.8 42 C 36.8 42.8 36.2 43.4 35.4 43.6 L 32 44 Z"
+                      fill="url(#hwBrushed)" stroke="#64748b" stroke-width="0.6" />
+                    <line x1="34" y1="40.5" x2="36" y2="40.5" stroke="#334155" stroke-width="0.6" />
+                    <line x1="33.5" y1="42" x2="35.5" y2="42" stroke="#334155" stroke-width="0.6" />
+                    <!-- Spring gate bar -->
+                    <line x1="31.5" y1="43" x2="23.5" y2="58" stroke="url(#hwBrushed)" stroke-width="1.8"
+                      stroke-linecap="round" />
+                    <!-- Tiny rivet pivot with specular gradient -->
+                    <circle cx="31.5" cy="43" r="1.6" fill="url(#hwRivet)" stroke="#334155" stroke-width="0.4" />
+                    <!-- Specular highlight dot on claw -->
+                    <circle cx="27" cy="35" r="0.6" fill="#ffffff" opacity="0.9" />
+                  </g>
+                </svg>
+              </div>
+
+              <!-- ID Photo Card with punched slot cutout -->
+              <div class="id-card-holder">
+                <div class="id-card-header">
+                  <div class="id-card-slot"></div>
+                </div>
+                <div class="id-card-gloss"></div>
+                <img src="./data/profile.jpg" alt="Nancy Ahmed" class="id-card-photo" draggable="false" />
+                <div class="id-card-back"></div>
+              </div>
+
+            </div>
+            <!-- ═══ END PENDULUM ═══ -->
+          </div>
         </div>
       </div>
     </section>
