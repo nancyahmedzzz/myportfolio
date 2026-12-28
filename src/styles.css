@@ -3794,3 +3794,8 @@ app-scroll-top {
     bottom: -50vmax;
   }
 }
+
+/* Hero backdrop matched to her second card reference: near-black navy, lighter
+   around the card, deepest at the corners. Scoped to the hero so the rest of
+   the page keeps its own surface. */
+.hero{background:radial-gradient(120% 95% at 62% 38%,#08162c 0%,#050c17 42%,#01040b 78%,#01030a 100%)!important}
