@@ -215,8 +215,9 @@ export class Card3D {
   }
 
   private flip(): void {
+    // Each click turns the badge on by one face: front to back, back to front.
     const face = Math.round(this.turn / Math.PI);
-    const target = (Math.abs(face) % 2 === 0 ? face + 1 : face) * Math.PI;
+    const target = (face + 1) * Math.PI;
     this.turnTarget = target;
     // The turn nudges the badge, so it breathes a little as it comes round.
     this.swayAmplitude = Math.max(this.swayAmplitude, SWAY_AMPLITUDE * 0.4);
