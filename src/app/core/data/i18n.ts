@@ -26,7 +26,7 @@ export const I18N: Translations = {
     "about_hi": "Hi, I'm",
     "about_name": "Nancy Ahmed",
     "about_quote": "A passionate Full Stack .NET Developer from Egypt, specializing in building clean, scalable APIs and high-performance database solutions. I thrive on turning complex problems into elegant, maintainable code.",
-    "about_body": "I build clean, scalable <strong>.NET</strong> backend APIs with performance-focused <strong>SQL Server</strong>, and modern tooling like <strong>Docker</strong> and <strong>GitHub</strong>.",
+    "about_body": "I build clean, scalable <strong>.NET</strong> applications end to end: backend APIs on <strong>SQL Server</strong>, and the front end that uses them, with <strong>Docker</strong> and <strong>GitHub</strong> in the workflow.",
     "btn_projects": "Projects",
     "btn_contact": "Contact",
     "stat_fresh_val": "Fresh",
