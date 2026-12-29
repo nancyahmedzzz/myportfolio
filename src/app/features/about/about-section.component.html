@@ -68,10 +68,21 @@
             <!-- Realistic Metallic Pin / Bracket holding strap at top anchor -->
             <!-- holder block + ring: the shape she sent, in place of the old metal bracket and clip -->
             <div id="idBadge"
-              style="display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0px; will-change: transform; cursor: grab;">
+              style="display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0px; will-change: transform; cursor: grab; position: relative;">
 
               <!-- Woven Strap with cyan stitched edges and low-contrast repeating text -->
-              <div class="lanyard-strap"></div>
+              
+              <!-- chrome cap capping the strap's top end, with its rivet -->
+              <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:34px;height:20px;border-radius:4px;
+                background:linear-gradient(180deg,#fdfeff 0%,#e4eaf1 28%,#b3bfcc 62%,#eef3f8 100%);
+                border:1px solid #7d8a99;
+                box-shadow:0 3px 7px rgba(0,0,0,0.55),inset 0 1px 0 rgba(255,255,255,0.95),inset 0 -1px 2px rgba(0,0,0,0.28);
+                display:flex;align-items:center;justify-content:center;">
+                <div style="width:6px;height:6px;border-radius:50%;
+                  background:radial-gradient(circle at 34% 30%,#ffffff 0%,#cfd8e2 55%,#7f8b99 100%);
+                  box-shadow:0 1px 1px rgba(0,0,0,0.45);"></div>
+              </div>
+<div class="lanyard-strap"></div>
 
               <!-- Realistic Metallic Hardware Set (Inline SVG) -->
               <div class="lanyard-hardware" style="display:flex;flex-direction:column;align-items:center;">
