@@ -58,6 +58,9 @@ export class LanyardDirective implements AfterViewInit, OnDestroy {
 
   private badge!: HTMLDivElement;
   private strap: HTMLDivElement | null = null;
+  /** The strap's laid-out height, measured from the element so the stretch maths
+   *  always matches what is on screen whatever the CSS or a media query sets. */
+  private strapBaseHeight = STRAP_HEIGHT;
   private hardware: HTMLDivElement | null = null;
   private card: HTMLDivElement | null = null;
 
@@ -101,6 +104,7 @@ export class LanyardDirective implements AfterViewInit, OnDestroy {
 
     if (this.strap) {
       this.strap.style.transformOrigin = '50% 0px';
+      this.measureStrap();
     }
     this.setAnchor();
     badge.style.transformOrigin = '50% 0px';
@@ -113,7 +117,10 @@ export class LanyardDirective implements AfterViewInit, OnDestroy {
       });
     });
 
-    this.listen(window, 'resize', () => this.setAnchor());
+    this.listen(window, 'resize', () => {
+      this.setAnchor();
+      this.measureStrap();
+    });
     this.listen(window, 'mousemove', (event) => this.onPointerMove(event as MouseEvent));
     this.listen(window, 'mouseup', () => this.endDrag());
     this.listen(window, 'touchmove', (event) => this.onTouchMove(event as TouchEvent), {
@@ -149,6 +156,18 @@ export class LanyardDirective implements AfterViewInit, OnDestroy {
   ): void {
     target.addEventListener(type, handler, options);
     this.cleanups.push(() => target.removeEventListener(type, handler, options));
+  }
+
+  /** Keeps the stretch ratio tied to the strap's real height, so its lower end
+   *  stays welded to the hardware and the card at every pull distance. */
+  private measureStrap(): void {
+    if (!this.strap) {
+      return;
+    }
+    const height = this.strap.offsetHeight;
+    if (height > 0) {
+      this.strapBaseHeight = height;
+    }
   }
 
   private setAnchor(): void {
@@ -371,7 +390,7 @@ export class LanyardDirective implements AfterViewInit, OnDestroy {
     }
 
     if (this.strap) {
-      const scaleY = Math.max(0.1, (STRAP_HEIGHT + offset) / STRAP_HEIGHT);
+      const scaleY = Math.max(0.1, (this.strapBaseHeight + offset) / this.strapBaseHeight);
       this.strap.style.transform = `scaleY(${scaleY})`;
     }
     if (this.hardware) {
