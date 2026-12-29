@@ -3893,3 +3893,9 @@ app-scroll-top {
 @media (max-width: 700px) {
   .sec-head { padding: 0 20px; min-height: 96px; margin-bottom: 24px; }
 }
+
+/* Light theme: the availability dot keeps its meaning but loses the neon glow. */
+[data-theme="light"] .about-live-dot {
+  background: #2f9e6a !important;
+  box-shadow: 0 0 0 2px rgba(47, 158, 106, 0.18) !important;
+}
