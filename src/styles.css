@@ -1999,7 +1999,7 @@ button,
 .top-controls {
   position: fixed !important;
   top: 22px !important;
-  right: 22px !important;
+  right: 148px !important;
   left: auto !important;
   direction: ltr !important;
   display: inline-flex !important;
@@ -3832,4 +3832,58 @@ app-scroll-top {
 @media (max-width: 700px) {
   .brand-lockup { left: 16px; top: 14px; }
   .brand-mark { height: 30px; }
+}
+
+/* ========================================================
+   Section header system (ghost word + numbered label),
+   lifted from the Work band so every section reads alike.
+======================================================== */
+.sec-head {
+  position: relative;
+  overflow: hidden;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  padding: 0 48px;
+  min-height: clamp(96px, 12vw, 170px);
+  display: flex;
+  align-items: center;
+  margin-bottom: 34px;
+  direction: ltr;
+}
+.sec-watermark {
+  position: absolute;
+  top: 50%;
+  right: -1.5%;
+  transform: translateY(-50%);
+  z-index: 0;
+  font-family: var(--display-cond);
+  font-stretch: 82%;
+  font-weight: 900;
+  font-size: clamp(110px, var(--wm, 24vw), 340px);
+  line-height: 0.68;
+  letter-spacing: -0.045em;
+  color: var(--work-watermark);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+.sec-label {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 15px;
+  background: var(--work-band-2);
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.sec-label-num { font-weight: 600; }
+.sec-label-sep { color: var(--fg-dim); }
+@media (max-width: 700px) {
+  .sec-head { padding: 0 20px; min-height: 96px; margin-bottom: 24px; }
 }
