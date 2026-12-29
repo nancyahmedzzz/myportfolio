@@ -3833,27 +3833,12 @@ app-scroll-top {
   display: block;
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
 }
-.brand-name {
-  font-family: "Archivo", system-ui, sans-serif;
-  font-weight: 700;
-  font-size: 17px;
-  letter-spacing: 0.02em;
-  color: #f4efe1;
-  white-space: nowrap;
-  opacity: 1;
-  transition: opacity 460ms ease 300ms;
-}
 /* Intro: the mark starts centred and larger, the name joins it as it lands. */
 .brand-lockup.brand-intro {
   transform: translate(calc(50vw - 30px - 50%), calc(50vh - 20px - 50%)) scale(1.75);
   transition: none;
 }
-.brand-lockup.brand-intro .brand-name {
-  opacity: 0;
-  transition: none;
-}
 @media (max-width: 700px) {
-  .brand-name { display: none; }
   .brand-lockup { left: 16px; top: 14px; }
   .brand-mark { height: 30px; }
 }
