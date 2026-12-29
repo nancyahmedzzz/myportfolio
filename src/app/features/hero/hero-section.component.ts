@@ -9,4 +9,7 @@ import { TranslateAriaDirective, TranslateDirective } from '../../shared/directi
   preserveWhitespaces: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class HeroSectionComponent {}
+export class HeroSectionComponent {
+  /** Tagline treatment. Switch in one word: 'serif' | 'kicker' | 'duo'. */
+  readonly mottoVariant: 'serif' | 'kicker' | 'duo' = 'serif';
+}
