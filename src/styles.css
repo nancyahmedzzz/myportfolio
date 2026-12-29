@@ -3815,24 +3815,15 @@ app-scroll-top {
   transition: transform 820ms cubic-bezier(0.22, 0.8, 0.2, 1);
   will-change: transform;
 }
-.brand-lockup::before {
-  content: "";
-  position: absolute;
-  left: -18px;
-  top: -14px;
-  right: -18px;
-  bottom: -14px;
-  border-radius: 40px;
-  background: radial-gradient(60% 70% at 30% 50%, rgba(2, 6, 15, 0.82) 0%, rgba(2, 6, 15, 0.5) 55%, transparent 100%);
-  filter: blur(6px);
-  z-index: -1;
-}
 .brand-mark {
   height: 38px;
   width: auto;
   display: block;
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
 }
+.brand-mark--light { display: none; }
+[data-theme="light"] .brand-mark--dark { display: none; }
+[data-theme="light"] .brand-mark--light { display: block; }
 /* Intro: the mark starts centred and larger, the name joins it as it lands. */
 .brand-lockup.brand-intro {
   transform: translate(calc(50vw - 30px - 50%), calc(50vh - 20px - 50%)) scale(1.75);
