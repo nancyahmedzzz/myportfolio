@@ -3713,13 +3713,13 @@ app-scroll-top {
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  opacity: .6;
+  opacity: .8;
 }
 
 .motif-ring {
   position: absolute;
   display: block;
-  color: color-mix(in oklch, var(--accent-2) 15%, transparent);
+  color: color-mix(in oklch, var(--accent-2) 22%, transparent);
 }
 
 .motif-ring svg {
