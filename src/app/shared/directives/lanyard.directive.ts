@@ -76,6 +76,9 @@ export class LanyardDirective implements AfterViewInit, OnDestroy {
 
   private spin: (TimedOffset & { direction: number }) | null = null;
   private flipTurn: TimedOffset | null = null;
+  /** Hover lift: the card rises a little while the pointer is over the lanyard. */
+  private lift = 0;
+  private liftTarget = 0;
   private flipExtra = 0;
   private lastShowBack = false;
 
@@ -120,6 +123,12 @@ export class LanyardDirective implements AfterViewInit, OnDestroy {
     this.listen(badge, 'mousedown', (event) => this.startMouseDrag(event as MouseEvent));
     this.listen(badge, 'touchstart', (event) => this.startTouchDrag(event as TouchEvent), {
       passive: true,
+    });
+    this.listen(badge, 'mouseenter', () => {
+      this.liftTarget = -10;
+    });
+    this.listen(badge, 'mouseleave', () => {
+      this.liftTarget = 0;
     });
 
     this.animationFrameId = requestAnimationFrame(() => this.frame());
@@ -248,7 +257,10 @@ export class LanyardDirective implements AfterViewInit, OnDestroy {
 
     const flungDown =
       velocityY >= FLIP_FLING_SPEED && velocityY > 1.3 * Math.abs(velocityX);
+    // The card's reverse has no designed face yet, so it never turns over.
+    const FLIP_ENABLED = false;
     if (
+      FLIP_ENABLED &&
       !this.prefersReducedMotion &&
       (flungDown || this.pull > FLIP_PULL_DISTANCE) &&
       !this.flipTurn
@@ -341,6 +353,7 @@ export class LanyardDirective implements AfterViewInit, OnDestroy {
       }
     }
 
+    this.lift += (this.liftTarget - this.lift) * 0.12;
     this.badge.style.transform = `rotate(${this.angle + sway + spinOffset}deg)`;
 
     const bob = this.prefersReducedMotion
@@ -365,7 +378,7 @@ export class LanyardDirective implements AfterViewInit, OnDestroy {
       this.hardware.style.transform = `translateY(${offset}px)`;
     }
     if (this.card) {
-      this.card.style.transform = `translateY(${offset}px) perspective(900px) rotateY(${flip}deg)`;
+      this.card.style.transform = `translateY(${offset + this.lift}px) perspective(900px) rotateY(${flip}deg)`;
     }
 
     this.animationFrameId = requestAnimationFrame(() => this.frame());
